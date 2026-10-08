@@ -1,8 +1,7 @@
-> [!IMPORTANT]
-> The project is currently paused, so active development is on hold.
-> 
-> That said, contributions and issues are still welcome, and feel free to use this project as a learning or experimentation resource.
+> [!NOTE]
+> **Development is currently paused.**
 >
+> DevLint is no longer under active development, but the project remains open for contributions, experimentation, and learning.
 
 # DevLint 
 DevLint is a lightweight, native macOS application designed to help developers format, lint, and correct Swift syntax effortlessly. The project is currently in development, aiming to provide a minimal yet efficient tool for Swift developers who want a clean, readable, and well-structured codebase.
