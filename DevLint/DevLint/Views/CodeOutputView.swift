@@ -7,7 +7,7 @@ struct CodeOutputView: View {
     var body: some View {
         ZStack {
             EditorSectionView(
-                text: $viewModel.formattedCode,
+                text: .constant(viewModel.formattedCode),
                 isEditable: false,
                 themeManager: themeManager
             )
