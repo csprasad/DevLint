@@ -55,11 +55,14 @@ struct CodeEditorContainer: View {
             .frame(height: 30)
             .background(Color(NSColor.windowBackgroundColor))
         }
+        .overlay(alignment: .top) {
+            Text("DevLint")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.primary)
+                .padding(.top, 9)
+                .allowsHitTesting(false)
+        }
         .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text("DevLint")
-                    .font(.headline)
-            }
             ToolbarItem(placement: .automatic) {
                 Button {
                     NSApp.orderFrontStandardAboutPanel()
