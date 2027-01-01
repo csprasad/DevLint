@@ -8,8 +8,7 @@ struct CodeOutputView: View {
         EditorSectionView(
             text: $viewModel.formattedCode,
             isEditable: false,
-            themeManager: themeManager,
-            lineNumbers: $viewModel.formattedLineNumbers
+            themeManager: themeManager
         )
     }
 }
