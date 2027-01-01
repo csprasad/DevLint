@@ -8,7 +8,11 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject var themeManager = ThemeManager()
+    @ObservedObject private var themeManager: ThemeManager
+
+    init(themeManager: ThemeManager) {
+        self.themeManager = themeManager
+    }
 
     var body: some View {
         CodeEditorContainer(themeManager: themeManager)
