@@ -1,48 +1,60 @@
-//
-//  CodeEditorView.swift
-//  DevLint
-//
-//  Created by CS Prasad on 03/03/25.
-//
-
 import SwiftUI
 
 struct CodeEditorContainer: View {
-    @StateObject private var viewModel: CodeEditorViewModel
+    @StateObject private var viewModel = CodeEditorViewModel()
     @ObservedObject private var themeManager: ThemeManager
     @State private var isFormatting = false
 
     init(themeManager: ThemeManager) {
-        let viewModel = CodeEditorViewModel()
-        _viewModel = StateObject(wrappedValue: viewModel)
         self.themeManager = themeManager
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            CustomToolbar(themeManager: themeManager, viewModel: viewModel, isFormatting: $isFormatting)
-                .frame(maxWidth: .infinity, maxHeight: 40)
-                .padding(.horizontal)
-                .background(Color(NSColor.windowBackgroundColor))
-                .overlay(Divider(), alignment: .top)
-                .overlay(Divider(), alignment: .bottom)
+            CustomToolbar(
+                themeManager: themeManager,
+                viewModel: viewModel,
+                isFormatting: $isFormatting
+            )
+            .frame(height: 48)
+            .padding(.horizontal, 8)
+            .background(Color(NSColor.windowBackgroundColor))
+
+            Divider()
 
             HStack(spacing: 1) {
                 CodeInputView(viewModel: viewModel, themeManager: themeManager)
                 CodeOutputView(viewModel: viewModel, themeManager: themeManager)
             }
+
+            if let error = viewModel.formattingError {
+                Label(error, systemImage: "exclamationmark.triangle.fill")
+                    .font(.callout)
+                    .foregroundStyle(.red)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+            } else if viewModel.hasCopiedOutput {
+                Label("Formatted code copied", systemImage: "checkmark.circle.fill")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+            }
         }
         .toolbar {
-            ToolbarItemGroup(placement: .automatic) {
-                Text("DevLint - Swift Code Formatter")
-                    .font(themeManager.currentTheme.font)
-                Spacer()
+            ToolbarItem(placement: .principal) {
+                Text("DevLint")
+                    .font(.headline)
+            }
+            ToolbarItem(placement: .automatic) {
                 Button {
                     NSApp.orderFrontStandardAboutPanel()
                 } label: {
                     Image(systemName: "info.circle")
                 }
-                .help("info")
+                .help("About DevLint")
             }
         }
     }
