@@ -8,7 +8,7 @@ final class SwiftFormatAdapter: CodeFormatter {
         options.maxWidth = 100
         options.wrapArguments = .preserve
         options.wrapParameters = .preserve
-        options.wrapReturnType = .preserve
+        options.wrapReturnType = .never
         options.fragment = false
 
         do {
