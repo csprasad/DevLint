@@ -74,7 +74,7 @@ struct CodeEditorView: NSViewRepresentable {
 
     final class Coordinator: NSObject, NSTextViewDelegate {
         var parent: CodeEditorView
-        weak var rulerView: LineNumberRulerView?
+        fileprivate weak var rulerView: LineNumberRulerView?
         var highlightRequestID = UUID()
 
         init(_ parent: CodeEditorView) {
@@ -201,7 +201,7 @@ private final class LineNumberRulerView: NSRulerView {
             let textOrigin = textView.textContainerOrigin
             let y = lineRect.minY + textOrigin.y + (lineRect.height - size.height) / 2
             let point = NSPoint(
-                x: ruleThickness - size.width - 9,
+                x: self.ruleThickness - size.width - 9,
                 y: y
             )
             label.draw(at: point, withAttributes: attributes)
