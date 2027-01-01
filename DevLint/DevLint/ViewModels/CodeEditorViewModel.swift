@@ -14,7 +14,18 @@ final class CodeEditorViewModel: ObservableObject {
             "Hello, \\(name)!"
         }
     }
-    """
+    """ {
+        didSet {
+            guard inputCode != oldValue else { return }
+            formattedCode = ""
+            formattingError = nil
+            statusMessage = "Source changed — format to update output"
+            if isFormatting {
+                formatRequestID = UUID()
+                isFormatting = false
+            }
+        }
+    }
     @Published private(set) var formattedCode = ""
     @Published private(set) var isFormatting = false
     @Published private(set) var formattingError: String?
@@ -64,6 +75,10 @@ final class CodeEditorViewModel: ObservableObject {
             DispatchQueue.main.async {
                 guard let self, self.formatRequestID == requestID else { return }
                 self.isFormatting = false
+                guard self.inputCode == source else {
+                    self.statusMessage = "Source changed — format again"
+                    return
+                }
 
                 switch result {
                 case let .success(output):
@@ -88,6 +103,9 @@ final class CodeEditorViewModel: ObservableObject {
         panel.canChooseDirectories = false
 
         guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        formatRequestID = UUID()
+        isFormatting = false
 
         let didAccess = url.startAccessingSecurityScopedResource()
         defer {
