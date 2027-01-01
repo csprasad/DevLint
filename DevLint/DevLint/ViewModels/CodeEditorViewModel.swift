@@ -14,7 +14,7 @@ final class CodeEditorViewModel: ObservableObject {
         }
     }
     """
-    @Published private(set) var lineNumbers: [Int] = [1]
+    @Published var lineNumbers: [Int] = [1]
     @Published var formattedCode = ""
     @Published private(set) var formattingError: String?
     @Published private(set) var hasCopiedOutput = false
