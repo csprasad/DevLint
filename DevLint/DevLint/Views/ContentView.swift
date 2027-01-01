@@ -1,17 +1,15 @@
-//
-//  ContentView.swift
-//  DevLint
-//
-//  Created by CS Prasad on 23/02/25.
-//
-
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject var themeManager = ThemeManager()
+    @ObservedObject private var themeManager: ThemeManager
+
+    init(themeManager: ThemeManager) {
+        self.themeManager = themeManager
+    }
 
     var body: some View {
         CodeEditorContainer(themeManager: themeManager)
+            .frame(minWidth: 960, minHeight: 620)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
