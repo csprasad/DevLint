@@ -22,6 +22,10 @@ final class CodeEditorViewModel: ObservableObject {
     @Published private(set) var hasCopiedOutput = false
     @Published private(set) var sourceFileURL: URL?
 
+    init() {
+        updateLineNumbers()
+    }
+
     func openSourceFile() {
         let panel = NSOpenPanel()
         panel.allowedFileTypes = ["swift"]
