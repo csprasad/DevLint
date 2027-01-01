@@ -1,60 +1,53 @@
-//
-//  CodeEditorViewModel.swift
-//  DevLint
-//
-//  Created by CS Prasad on 07/03/25.
-//
-
+import AppKit
 import Foundation
-import SwiftUI
 
-class CodeEditorViewModel: ObservableObject {
-    @Published var inputCode: String = """
-import UIKit
-import Foundation
-import Foundation  // Redundant import should be removed
+@MainActor
+final class CodeEditorViewModel: ObservableObject {
+    @Published var inputCode = """
+    import Foundation
 
-class ExampleClass {
-let name:String
-init(name:String){self.name=name} // Missing spaces & redundant `self.`
+    struct Greeting {
+        let name: String
 
-func greet () ->String {
-return"Hello, \\(self.name)"} // Bad spacing, redundant `self.`
+        func message() -> String {
+            "Hello, \\(name)!"
+        }
+    }
+    """
+    @Published private(set) var lineNumbers: [Int] = [1]
+    @Published var formattedCode = ""
+    @Published private(set) var formattingError: String?
+    @Published private(set) var hasCopiedOutput = false
 
-var computedProperty: Int {
-get { return 42 } // `get {}` should be removed
-}
-
-func doSomething(){
-if let x=Optional(5) {print(x)} // Bad spacing, `if let` should be `guard let`
-}
-}
-
-"""
-    @Published var lineNumbers: [Int] = Array(1 ... 50)
-    @Published var formattedCode: String = ""
-
-    /// Formats the current `inputCode` and updates `formattedCode` with the formatted result.
     func formatSwiftCode() {
-        formattedCode = FormatterManager.shared.format(code: inputCode)
+        formattingError = nil
+        hasCopiedOutput = false
+
+        switch FormatterManager.shared.formatResult(code: inputCode) {
+        case let .success(output):
+            formattedCode = output
+        case let .failure(error):
+            formattedCode = ""
+            formattingError = error.localizedDescription
+        }
     }
 
-    /// Copies the current formatted code to the system pasteboard, replacing any existing contents.
-    /// - Note: The code is written as plain text to the pasteboard.
     func copyToClipboard() {
+        guard !formattedCode.isEmpty else { return }
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(formattedCode, forType: .string)
+        hasCopiedOutput = NSPasteboard.general.setString(formattedCode, forType: .string)
     }
 
-    /// Clears the editor content and any formatted output by resetting `inputCode` and `formattedCode` to empty strings.
     func clear() {
         inputCode = ""
         formattedCode = ""
+        formattingError = nil
+        hasCopiedOutput = false
         updateLineNumbers()
     }
 
     func updateLineNumbers() {
-        let lines = inputCode.components(separatedBy: .newlines)
-        lineNumbers = Array(1 ... max(lines.count, 50)) // Ensure at least 50 lines are shown
+        let lineCount = max(inputCode.components(separatedBy: .newlines).count, 1)
+        lineNumbers = Array(1...lineCount)
     }
 }
