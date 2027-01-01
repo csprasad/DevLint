@@ -1,12 +1,3 @@
-//
-//  EditorSectionView.swift
-//  DevLint
-//
-//  Created by CS Prasad on 09/03/25.
-//
-
-import Foundation
-
 import SwiftUI
 
 struct EditorSectionView: View {
@@ -16,22 +7,19 @@ struct EditorSectionView: View {
     @Binding var lineNumbers: [Int]
 
     var body: some View {
-        VStack {
-            ScrollView {
-                HStack(spacing: .zero) {
-                    // Line numbers
+        VStack(spacing: 0) {
+            ScrollView([.vertical, .horizontal]) {
+                HStack(alignment: .top, spacing: 0) {
                     LineNumbersView(lineNumbers: $lineNumbers, themeManager: themeManager)
-                        .padding(.zero)
-
-                    // Code Editor
-                    CodeEditorView(text: $text, themeManager: themeManager)
-                        .font(themeManager.currentTheme.font)
-                        .padding(.zero)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                        .disabled(!isEditable)
+                    CodeEditorView(
+                        text: $text,
+                        themeManager: themeManager,
+                        isEditable: isEditable
+                    )
+                    .frame(maxWidth: .infinity, minHeight: 400, alignment: .leading)
                 }
-                .padding(.zero)
             }
         }
+        .background(Color(themeManager.currentTheme.backgroundColor))
     }
 }
