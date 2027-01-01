@@ -1,128 +1,225 @@
-//
-//  CustomTextEditor.swift
-//  DevLint
-//
-//  Created by CS Prasad on 07/03/25.
-//
-
 import AppKit
 import SwiftUI
 
 struct CodeEditorView: NSViewRepresentable {
     @Binding var text: String
     @ObservedObject var themeManager: ThemeManager
-
-    func makeNSView(context: Context) -> NSTextView {
-        let textView = NSTextView()
-        textView.string = text
-        textView.isEditable = true
-        textView.isSelectable = true
-        textView.delegate = context.coordinator
-        textView.usesFindBar = true
-
-        optimizeTextView(textView)
-
-        return textView
-    }
-
-    /// Synchronizes the SwiftUI-bound text and theme into the given editor view while preserving the current selection.
-    /// 
-    /// Updates the view's string when it differs from the bound `text`, refreshes theme-related appearance if needed, and initiates syntax highlighting without changing the user's selection.
-    /// - Parameters:
-    ///   - textView: The `NSTextView` to update.
-    func updateNSView(_ textView: NSTextView, context _: Context) {
-        let selectedRange = textView.selectedRange()
-        if textView.string != text {
-            textView.string = text
-        }
-
-        updateThemeIfNeeded(for: textView)
-        asyncSyntaxHighlight(textView)
-
-        textView.setSelectedRange(selectedRange)
-    }
+    var isEditable: Bool = true
 
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
     }
 
-    class Coordinator: NSObject, NSTextViewDelegate {
+    func makeNSView(context: Context) -> NSScrollView {
+        let scrollView = NSScrollView()
+        scrollView.drawsBackground = true
+        scrollView.borderType = .noBorder
+        scrollView.hasVerticalScroller = true
+        scrollView.hasHorizontalScroller = false
+        scrollView.autohidesScrollers = true
+
+        let textView = NSTextView(frame: scrollView.contentView.bounds)
+        textView.string = text
+        textView.delegate = context.coordinator
+        textView.isEditable = isEditable
+        textView.isSelectable = true
+        textView.isRichText = false
+        textView.allowsUndo = true
+        textView.usesFindBar = true
+        textView.isAutomaticQuoteSubstitutionEnabled = false
+        textView.isAutomaticDashSubstitutionEnabled = false
+        textView.isAutomaticTextReplacementEnabled = false
+        textView.isAutomaticSpellingCorrectionEnabled = false
+        textView.font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+        textView.textContainerInset = NSSize(width: 10, height: 8)
+        textView.minSize = NSSize(width: 0, height: 0)
+        textView.maxSize = NSSize(
+            width: CGFloat.greatestFiniteMagnitude,
+            height: CGFloat.greatestFiniteMagnitude
+        )
+        textView.isVerticallyResizable = true
+        textView.isHorizontallyResizable = false
+        textView.autoresizingMask = [.width]
+        textView.textContainer?.widthTracksTextView = true
+        textView.textContainer?.heightTracksTextView = false
+        textView.textContainer?.containerSize = NSSize(
+            width: scrollView.contentView.bounds.width,
+            height: CGFloat.greatestFiniteMagnitude
+        )
+        textView.layoutManager?.allowsNonContiguousLayout = true
+
+        scrollView.documentView = textView
+
+        let ruler = LineNumberRulerView(scrollView: scrollView)
+        ruler.clientView = textView
+        scrollView.verticalRulerView = ruler
+        scrollView.hasVerticalRuler = true
+        scrollView.rulersVisible = true
+        scrollView.contentView.postsBoundsChangedNotifications = true
+
+        context.coordinator.rulerView = ruler
+        context.coordinator.boundsObserver = NotificationCenter.default.addObserver(
+            forName: NSView.boundsDidChangeNotification,
+            object: scrollView.contentView,
+            queue: .main
+        ) { [weak ruler] _ in
+            ruler?.needsDisplay = true
+        }
+
+        applyTheme(to: textView, scrollView: scrollView)
+        context.coordinator.scheduleHighlight(for: textView, theme: themeManager.currentTheme)
+        return scrollView
+    }
+
+    func updateNSView(_ scrollView: NSScrollView, context: Context) {
+        context.coordinator.parent = self
+
+        guard let textView = scrollView.documentView as? NSTextView else { return }
+        textView.isEditable = isEditable
+
+        if textView.string != text {
+            textView.string = text
+            context.coordinator.rulerView?.needsDisplay = true
+        }
+
+        applyTheme(to: textView, scrollView: scrollView)
+        context.coordinator.scheduleHighlight(for: textView, theme: themeManager.currentTheme)
+    }
+
+    private func applyTheme(to textView: NSTextView, scrollView: NSScrollView) {
+        let theme = themeManager.currentTheme
+        textView.backgroundColor = theme.backgroundColor
+        textView.textColor = theme.primaryColor
+        textView.insertionPointColor = theme.primaryColor
+        textView.font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+        scrollView.backgroundColor = theme.backgroundColor
+        scrollView.verticalRulerView?.needsDisplay = true
+    }
+
+    final class Coordinator: NSObject, NSTextViewDelegate {
         var parent: CodeEditorView
+        weak var rulerView: LineNumberRulerView?
+        var boundsObserver: NSObjectProtocol?
+        private var highlightRequestID = UUID()
+        private var lastHighlightedText: String?
+        private var lastThemeName: String?
 
         init(_ parent: CodeEditorView) {
             self.parent = parent
         }
 
+        deinit {
+            if let boundsObserver {
+                NotificationCenter.default.removeObserver(boundsObserver)
+            }
+        }
+
         func textDidChange(_ notification: Notification) {
             guard let textView = notification.object as? NSTextView else { return }
             parent.text = textView.string
+            rulerView?.needsDisplay = true
+            lastHighlightedText = nil
         }
-    }
 
-    /// Configure an `NSTextView` for code-editing performance and no line wrapping.
-    /// 
-    /// Applies rendering and layout optimizations (lazy/non-contiguous layout), enables flexible resizing to improve scrolling performance, and disables line wrapping so the text container can grow horizontally without clipping lines.
-    ///
-    /// - Parameter textView: The `NSTextView` to configure.
-    private func optimizeTextView(_ textView: NSTextView) {
-        let layoutManager = textView.layoutManager
+        func scheduleHighlight(for textView: NSTextView, theme: ThemeModel) {
+            let source = textView.string
+            guard source != lastHighlightedText || theme.name != lastThemeName else { return }
 
-        //  Enable Lazy Rendering
-        layoutManager?.allowsNonContiguousLayout = true
+            lastHighlightedText = source
+            lastThemeName = theme.name
+            let requestID = UUID()
+            highlightRequestID = requestID
 
-        //  Improve Scrolling Performance
-        textView.translatesAutoresizingMaskIntoConstraints = false
-        textView.isVerticallyResizable = true
-        textView.isHorizontallyResizable = true
-        textView.autoresizingMask = [.width, .height]
+            DispatchQueue.global(qos: .userInitiated).async {
+                let result = NSMutableAttributedString(string: source)
+                SyntaxHighlighter.highlight(result, using: theme)
 
-        //  Disable Line Wrapping
-        textView.textContainer?.heightTracksTextView = false
-        textView.textContainer?.containerSize = CGSize(width: CGFloat.greatestFiniteMagnitude,
-                                                       height: CGFloat.greatestFiniteMagnitude)
-        textView.textContainer?.widthTracksTextView = false
-        textView.textContainer?.lineBreakMode = .byClipping
-    }
+                DispatchQueue.main.async { [weak self, weak textView] in
+                    guard let self,
+                          let textView,
+                          self.highlightRequestID == requestID,
+                          textView.string == source,
+                          let storage = textView.textStorage else { return }
 
-    /// Performs syntax highlighting for the given text view on a background queue and applies the resulting attributes on the main thread.
-    /// - Parameters:
-    ///   - textView: The `NSTextView` whose contents will be highlighted. The function preserves the view's current selection and will abort applying results if the text changes before updates are applied.
-    private func asyncSyntaxHighlight(_ textView: NSTextView) {
-        guard let textStorage = textView.textStorage else { return }
-        let originalText = textStorage.string
-        let selectedRange = textView.selectedRange()
+                    let selection = textView.selectedRange()
+                    storage.beginEditing()
+                    result.enumerateAttributes(
+                        in: NSRange(location: 0, length: result.length)
+                    ) { attributes, range, _ in
+                        storage.setAttributes(attributes, range: range)
+                    }
+                    storage.endEditing()
 
-        DispatchQueue.global(qos: .userInitiated).async {
-            let attributedString = NSMutableAttributedString(string: originalText)
-
-            SyntaxHighlighter.highlight(attributedString, using: themeManager.currentTheme)
-
-            DispatchQueue.main.async {
-                guard textView.string == originalText else { return } // Prevent overwriting new edits
-
-                textStorage.beginEditing()
-                attributedString.enumerateAttributes(
-                    in: NSRange(
-                        location: 0,
-                        length: attributedString.length
+                    let length = (textView.string as NSString).length
+                    let location = min(selection.location, length)
+                    let safeLength = min(selection.length, length - location)
+                    textView.setSelectedRange(
+                        NSRange(location: location, length: safeLength)
                     )
-                ) { attrs, range, _ in
-                    textStorage.setAttributes(attrs, range: range)
+                    self.rulerView?.needsDisplay = true
                 }
-                textStorage.endEditing()
-
-                // Restore cursor position
-                textView.setSelectedRange(selectedRange)
             }
         }
     }
+}
 
-    /// Updates the given text view's colors and font when its background color differs from the current theme.
-    /// - Parameter textView: The `NSTextView` whose background color, text color, insertion point color, and font will be synchronized to the current theme if they are out of date.
-    private func updateThemeIfNeeded(for textView: NSTextView) {
-        textView.backgroundColor = themeManager.currentTheme.backgroundColor
-        textView.textColor = themeManager.currentTheme.primaryColor
-        textView.insertionPointColor = themeManager.currentTheme.primaryColor
-        textView.font = NSFont.monospacedSystemFont(ofSize: 14, weight: .regular)
+private final class LineNumberRulerView: NSRulerView {
+    override var isFlipped: Bool { true }
+
+    init(scrollView: NSScrollView) {
+        super.init(scrollView: scrollView, orientation: .verticalRuler)
+        ruleThickness = 44
+    }
+
+    required init(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func drawHashMarksAndLabels(in rect: NSRect) {
+        guard let textView = clientView as? NSTextView,
+              let layoutManager = textView.layoutManager,
+              let textContainer = textView.textContainer else { return }
+
+        NSColor.controlBackgroundColor.setFill()
+        bounds.fill()
+
+        NSColor.separatorColor.withAlphaComponent(0.45).setFill()
+        NSRect(x: bounds.maxX - 1, y: bounds.minY, width: 1, height: bounds.height).fill()
+
+        let visibleGlyphs = layoutManager.glyphRange(
+            forBoundingRect: textView.visibleRect,
+            in: textContainer
+        )
+        let source = textView.string as NSString
+        let gutterWidth = self.ruleThickness
+        let font = NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: font,
+            .foregroundColor: NSColor.secondaryLabelColor
+        ]
+        var drawnLines = Set<Int>()
+
+        layoutManager.enumerateLineFragments(forGlyphRange: visibleGlyphs) {
+            lineRect, _, _, glyphRange, _ in
+            let characterRange = layoutManager.characterRange(
+                forGlyphRange: glyphRange,
+                actualGlyphRange: nil
+            )
+            let location = min(characterRange.location, source.length)
+            let lineNumber = source.substring(to: location).reduce(into: 1) {
+                if $1 == "\n" { $0 += 1 }
+            }
+
+            guard drawnLines.insert(lineNumber).inserted else { return }
+
+            let label = String(lineNumber) as NSString
+            let labelSize = label.size(withAttributes: attributes)
+            let y = lineRect.minY + textView.textContainerOrigin.y
+                + (lineRect.height - labelSize.height) / 2
+            label.draw(
+                at: NSPoint(x: gutterWidth - labelSize.width - 9, y: y),
+                withAttributes: attributes
+            )
+        }
     }
 }
