@@ -1,19 +1,13 @@
-//
-//  ThemeManager.swift
-//  DevLint
-//
-//  Created by CS Prasad on 07/03/25.
-//
-
-import SwiftUI
 import AppKit
+import SwiftUI
 
-class ThemeManager: ObservableObject {
-    @Published var currentTheme: ThemeModel
-    @AppStorage("selectedThemeName") private var selectedThemeName: String = "Default"
-    @AppStorage("isDarkMode") var isDarkMode: Bool = false {
+@MainActor
+final class ThemeManager: ObservableObject {
+    @Published private(set) var currentTheme: ThemeModel
+    @AppStorage("selectedThemeName") private var selectedThemeName = "Default"
+    @AppStorage("isDarkMode") var isDarkMode = false {
         didSet {
-            updateThemeForDarkMode()
+            setTheme(name: isDarkMode ? "Dark" : "Default")
             applyAppearance()
         }
     }
@@ -21,94 +15,84 @@ class ThemeManager: ObservableObject {
     let availableThemes: [ThemeModel] = [
         ThemeModel(
             name: "Default",
-            primaryColor: NSColor.black,
-            backgroundColor: NSColor.white,
+            primaryColor: .black,
+            backgroundColor: .white,
             font: .system(size: 14, weight: .regular, design: .monospaced),
             keywordColor: NSColor(hex: "#7089DA"),
             typeColor: NSColor(hex: "#C678DD"),
             operatorColor: NSColor(hex: "#F44747"),
-            stringColor: NSColor(hex: "#98C379"),
-            numberColor: NSColor(hex: "#D19A66"),
-            commentColor: NSColor(hex: "#7E8294"),
-            booleanColor: NSColor(hex: "#56B6C2"),
-            functionColor: NSColor(hex: "#E5C07B"),
-            enumColor: NSColor(hex: "#D19A66"),
-            structColor: NSColor(hex: "#C678DD"),
-            attributeColor: NSColor(hex: "#D55FDE"),
-            preprocessorColor: NSColor(hex: "#E06C75"),
-            escapeColor: NSColor(hex: "#D19A66"),
-            punctuationColor: NSColor(hex: "#ABB2BF")
+            stringColor: NSColor(hex: "#387A3C"),
+            numberColor: NSColor(hex: "#A65E22"),
+            commentColor: NSColor(hex: "#737783"),
+            booleanColor: NSColor(hex: "#287D88"),
+            functionColor: NSColor(hex: "#9A6B16"),
+            enumColor: NSColor(hex: "#A65E22"),
+            structColor: NSColor(hex: "#9B45A8"),
+            attributeColor: NSColor(hex: "#A13EAA"),
+            preprocessorColor: NSColor(hex: "#B83D45"),
+            escapeColor: NSColor(hex: "#A65E22"),
+            punctuationColor: NSColor(hex: "#626A78")
         ),
         ThemeModel(
             name: "Dark",
-            primaryColor: NSColor(hex: "#D9D9D9"),  // Light gray for readability
-            backgroundColor: NSColor(hex: "#1D1F21"), // Dark background
+            primaryColor: NSColor(hex: "#D9D9D9"),
+            backgroundColor: NSColor(hex: "#1D1F21"),
             font: .system(size: 14, weight: .regular, design: .monospaced),
-
-            keywordColor: NSColor(hex: "#C678DD"),     // Purple for keywords
-            typeColor: NSColor(hex: "#56B6C2"),        // Cyan for types
-            operatorColor: NSColor(hex: "#E06C75"),    // Red for operators
-            stringColor: NSColor(hex: "#98C379"),      // Green for strings
-            numberColor: NSColor(hex: "#D19A66"),      // Orange for numbers
-            commentColor: NSColor(hex: "#5C6370"),     // Dim gray-blue for comments
-            booleanColor: NSColor(hex: "#56B6C2"),     // Cyan for booleans
-            functionColor: NSColor(hex: "#61AFEF"),    // Blue for functions
-            enumColor: NSColor(hex: "#56B6C2"),        // Cyan for enums
-            structColor: NSColor(hex: "#D19A66"),      // Orange for structs
-            attributeColor: NSColor(hex: "#C678DD"),   // Purple for attributes
-            preprocessorColor: NSColor(hex: "#FF7B72"), // Red for preprocessor directives
-            escapeColor: NSColor(hex: "#D19A66"),      // Orange for escape sequences
+            keywordColor: NSColor(hex: "#C678DD"),
+            typeColor: NSColor(hex: "#56B6C2"),
+            operatorColor: NSColor(hex: "#E06C75"),
+            stringColor: NSColor(hex: "#98C379"),
+            numberColor: NSColor(hex: "#D19A66"),
+            commentColor: NSColor(hex: "#89919E"),
+            booleanColor: NSColor(hex: "#56B6C2"),
+            functionColor: NSColor(hex: "#61AFEF"),
+            enumColor: NSColor(hex: "#56B6C2"),
+            structColor: NSColor(hex: "#D19A66"),
+            attributeColor: NSColor(hex: "#C678DD"),
+            preprocessorColor: NSColor(hex: "#FF7B72"),
+            escapeColor: NSColor(hex: "#D19A66"),
             punctuationColor: NSColor(hex: "#D9D9D9")
         ),
         ThemeModel(
             name: "Solarized",
-            primaryColor: NSColor.yellow,
-            backgroundColor: NSColor(red: 0.99, green: 0.96, blue: 0.89, alpha: 1),
+            primaryColor: NSColor(hex: "#586E75"),
+            backgroundColor: NSColor(hex: "#FDF6E3"),
             font: .system(size: 14, weight: .regular, design: .monospaced),
             keywordColor: NSColor(hex: "#268BD2"),
-            typeColor: NSColor(hex: "#B58900"),
+            typeColor: NSColor(hex: "#9A6B00"),
             operatorColor: NSColor(hex: "#DC322F"),
             stringColor: NSColor(hex: "#2AA198"),
             numberColor: NSColor(hex: "#D33682"),
-            commentColor: NSColor(hex: "#586E75"),
+            commentColor: NSColor(hex: "#657B83"),
             booleanColor: NSColor(hex: "#6C71C4"),
             functionColor: NSColor(hex: "#CB4B16"),
-            enumColor: NSColor(hex: "#B58900"),
+            enumColor: NSColor(hex: "#9A6B00"),
             structColor: NSColor(hex: "#6C71C4"),
-            attributeColor: NSColor(hex: "#859900"),
+            attributeColor: NSColor(hex: "#657B83"),
             preprocessorColor: NSColor(hex: "#D33682"),
-            escapeColor: NSColor(hex: "#B58900"),
-            punctuationColor: NSColor(hex: "#93A1A1")
+            escapeColor: NSColor(hex: "#9A6B00"),
+            punctuationColor: NSColor(hex: "#657B83")
         )
     ]
 
     init() {
-        self.currentTheme = availableThemes[0]
-        updateThemeForDarkMode()
-        setTheme(name: selectedThemeName)
+        currentTheme = availableThemes[0]
+        if let savedTheme = availableThemes.first(where: { $0.name == selectedThemeName }) {
+            currentTheme = savedTheme
+        } else {
+            currentTheme = availableThemes[0]
+            selectedThemeName = currentTheme.name
+        }
         applyAppearance()
     }
 
-    /// Selects the available theme whose name matches the provided string and makes it the active theme.
-    /// - Parameters:
-    ///   - name: The theme name to select; must exactly match an available theme's `name` (case-sensitive). If no match is found, `currentTheme` is left unchanged.
     func setTheme(name: String) {
-        if let newTheme = availableThemes.first(where: { $0.name == name }) {
-            currentTheme = newTheme
-            selectedThemeName = name
-        }
+        guard let theme = availableThemes.first(where: { $0.name == name }) else { return }
+        currentTheme = theme
+        selectedThemeName = theme.name
     }
 
-    /// Selects the active theme based on the persisted dark-mode preference.
-    /// - Details: Chooses the "Dark" theme when `isDarkMode` is true, otherwise chooses "Default".
-    func updateThemeForDarkMode() {
-        setTheme(name: isDarkMode ? "Dark" : "Default")
-    }
-
-    /// Updates the app-wide macOS appearance to match the current dark-mode preference.
-    /// - Note: Sets `NSApp.appearance` to `.darkAqua` when `isDarkMode` is `true`, otherwise to `.aqua`.
     func applyAppearance() {
-        // Force the app to use the selected appearance (dark/light)
         NSApp.appearance = NSAppearance(named: isDarkMode ? .darkAqua : .aqua)
     }
 }
