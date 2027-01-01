@@ -1,10 +1,3 @@
-//
-//  CodeOutputView.swift
-//  DevLint
-//
-//  Created by CS Prasad on 09/03/25.
-//
-
 import SwiftUI
 
 struct CodeOutputView: View {
@@ -16,7 +9,7 @@ struct CodeOutputView: View {
             text: $viewModel.formattedCode,
             isEditable: false,
             themeManager: themeManager,
-            lineNumbers: $viewModel.lineNumbers
+            lineNumbers: $viewModel.formattedLineNumbers
         )
     }
 }
