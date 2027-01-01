@@ -1,7 +1,15 @@
 import SwiftFormat
 
 final class SwiftFormatAdapter: CodeFormatter {
+    private let syntaxValidator: SwiftSyntaxValidating
+
+    init(syntaxValidator: SwiftSyntaxValidating = SwiftSyntaxValidator()) {
+        self.syntaxValidator = syntaxValidator
+    }
+
     func format(code: String) throws -> String {
+        try syntaxValidator.validate(code)
+
         var options = FormatOptions()
         options.indent = "    "
         options.linebreak = "\n"
