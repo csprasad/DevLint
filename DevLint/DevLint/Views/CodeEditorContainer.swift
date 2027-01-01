@@ -23,25 +23,37 @@ struct CodeEditorContainer: View {
             Divider()
 
             HStack(spacing: 1) {
-                CodeInputView(viewModel: viewModel, themeManager: themeManager)
-                CodeOutputView(viewModel: viewModel, themeManager: themeManager)
-            }
+                editorPane(title: "SOURCE", subtitle: sourceSubtitle) {
+                    CodeInputView(viewModel: viewModel, themeManager: themeManager)
+                }
 
-            if let error = viewModel.formattingError {
-                Label(error, systemImage: "exclamationmark.triangle.fill")
-                    .font(.callout)
-                    .foregroundStyle(.red)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-            } else if viewModel.hasCopiedOutput {
-                Label("Formatted code copied", systemImage: "checkmark.circle.fill")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
+                editorPane(title: "FORMATTED", subtitle: outputSubtitle) {
+                    CodeOutputView(viewModel: viewModel, themeManager: themeManager)
+                }
             }
+            .background(Color(NSColor.separatorColor).opacity(0.25))
+
+            Divider()
+
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(viewModel.formattingError == nil ? Color.green : Color.red)
+                    .frame(width: 7, height: 7)
+
+                Text(viewModel.formattingError ?? viewModel.statusMessage ?? "Ready")
+                    .font(.system(size: 12))
+                    .foregroundStyle(viewModel.formattingError == nil ? .secondary : .red)
+                    .lineLimit(1)
+
+                Spacer()
+
+                Text("SwiftFormat")
+                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 30)
+            .background(Color(NSColor.windowBackgroundColor))
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -57,5 +69,41 @@ struct CodeEditorContainer: View {
                 .help("About DevLint")
             }
         }
+    }
+
+    private var sourceSubtitle: String {
+        "\(viewModel.lineNumbers.count) lines"
+    }
+
+    private var outputSubtitle: String {
+        viewModel.formattedCode.isEmpty ? "Not formatted yet" : "\(viewModel.formattedLineNumbers.count) lines"
+    }
+
+    private func editorPane<Content: View>(
+        title: String,
+        subtitle: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(title)
+                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .tracking(1.1)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(subtitle)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 34)
+            .background(Color(NSColor.controlBackgroundColor))
+
+            Divider()
+            content()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(themeManager.currentTheme.backgroundColor))
     }
 }
