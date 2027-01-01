@@ -4,4 +4,4 @@
 --maxwidth 100
 --wraparguments preserve
 --wrapparameters preserve
---wrapreturntype preserve
+--wrapreturntype never
