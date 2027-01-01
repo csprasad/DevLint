@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D10000000000000000000008 /* SwiftDiagnostics in Frameworks */ = {isa = PBXBuildFile; productRef = D10000000000000000000010 /* SwiftDiagnostics */; };
+		D10000000000000000000009 /* SwiftSyntax in Frameworks */ = {isa = PBXBuildFile; productRef = D10000000000000000000011 /* SwiftSyntax */; };
+		D10000000000000000000001 /* SwiftSyntaxValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000002 /* SwiftSyntaxValidator.swift */; };
+		D10000000000000000000003 /* SwiftParser in Frameworks */ = {isa = PBXBuildFile; productRef = D10000000000000000000005 /* SwiftParser */; };
+		D10000000000000000000004 /* SwiftParserDiagnostics in Frameworks */ = {isa = PBXBuildFile; productRef = D10000000000000000000006 /* SwiftParserDiagnostics */; };
 		C813D9DA2D7AED7600833098 /* ThemeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C813D9D92D7AED7600833098 /* ThemeModel.swift */; };
 		C81EF13A2D6B1D6A001B3B5E /* DevLintApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C81EF1392D6B1D6A001B3B5E /* DevLintApp.swift */; };
 		C81EF13C2D6B1D6A001B3B5E /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C81EF13B2D6B1D6A001B3B5E /* ContentView.swift */; };
@@ -41,6 +46,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		D10000000000000000000002 /* SwiftSyntaxValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftSyntaxValidator.swift; sourceTree = "<group>"; };
 		C813D9D92D7AED7600833098 /* ThemeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeModel.swift; sourceTree = "<group>"; };
 		C81EF1362D6B1D6A001B3B5E /* DevLint.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DevLint.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C81EF1392D6B1D6A001B3B5E /* DevLintApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevLintApp.swift; sourceTree = "<group>"; };
@@ -72,6 +78,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				C88818B92D6B9C0D00C62F85 /* SwiftFormat in Frameworks */,
+				D10000000000000000000003 /* SwiftParser in Frameworks */,
+				D10000000000000000000004 /* SwiftParserDiagnostics in Frameworks */,
+				D10000000000000000000008 /* SwiftDiagnostics in Frameworks */,
+				D10000000000000000000009 /* SwiftSyntax in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -158,6 +168,7 @@
 			children = (
 				C8B705442D88410500034249 /* CodeFormatter.swift */,
 				C8B705472D88415700034249 /* SwiftFormatAdapter.swift */,
+				D10000000000000000000002 /* SwiftSyntaxValidator.swift */,
 			);
 			path = Formatters;
 			sourceTree = "<group>";
@@ -252,6 +263,10 @@
 			name = DevLint;
 			packageProductDependencies = (
 				C88818B82D6B9C0D00C62F85 /* SwiftFormat */,
+				D10000000000000000000005 /* SwiftParser */,
+				D10000000000000000000006 /* SwiftParserDiagnostics */,
+				D10000000000000000000010 /* SwiftDiagnostics */,
+				D10000000000000000000011 /* SwiftSyntax */,
 			);
 			productName = DevLint;
 			productReference = C81EF1362D6B1D6A001B3B5E /* DevLint.app */;
@@ -352,6 +367,7 @@
 				C8AC32322D7AF2B7003F496D /* ThemeManager.swift in Sources */,
 				C8763EBF2D7CCCBE00D535E6 /* EditorSectionView.swift in Sources */,
 				C8B705482D88415700034249 /* SwiftFormatAdapter.swift in Sources */,
+				D10000000000000000000001 /* SwiftSyntaxValidator.swift in Sources */,
 				C8601D452D7EEEA60058AEAB /* CustomToolbar.swift in Sources */,
 				C81EF13A2D6B1D6A001B3B5E /* DevLintApp.swift in Sources */,
 				C8EF75F72D7CC0910023A5DE /* Extensions.swift in Sources */,
@@ -619,6 +635,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		D10000000000000000000007 /* XCRemoteSwiftPackageReference "swift-syntax" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/swiftlang/swift-syntax";
+			requirement = {
+				kind = exactVersion;
+				version = 509.1.0;
+			};
+		};
 		C88818B72D6B9C0D00C62F85 /* XCRemoteSwiftPackageReference "SwiftFormat" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/nicklockwood/SwiftFormat";
@@ -630,6 +654,26 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		D10000000000000000000010 /* SwiftDiagnostics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D10000000000000000000007 /* XCRemoteSwiftPackageReference "swift-syntax" */;
+			productName = SwiftDiagnostics;
+		};
+		D10000000000000000000011 /* SwiftSyntax */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D10000000000000000000007 /* XCRemoteSwiftPackageReference "swift-syntax" */;
+			productName = SwiftSyntax;
+		};
+		D10000000000000000000005 /* SwiftParser */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D10000000000000000000007 /* XCRemoteSwiftPackageReference "swift-syntax" */;
+			productName = SwiftParser;
+		};
+		D10000000000000000000006 /* SwiftParserDiagnostics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D10000000000000000000007 /* XCRemoteSwiftPackageReference "swift-syntax" */;
+			productName = SwiftParserDiagnostics;
+		};
 		C88818B82D6B9C0D00C62F85 /* SwiftFormat */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = C88818B72D6B9C0D00C62F85 /* XCRemoteSwiftPackageReference "SwiftFormat" */;
