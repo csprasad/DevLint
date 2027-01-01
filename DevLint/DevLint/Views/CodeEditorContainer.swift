@@ -42,7 +42,7 @@ struct CodeEditorContainer: View {
 
                 Text(viewModel.formattingError ?? viewModel.statusMessage ?? "Ready")
                     .font(.system(size: 12))
-                    .foregroundStyle(viewModel.formattingError == nil ? .secondary : .red)
+                    .foregroundColor(viewModel.formattingError == nil ? .secondary : .red)
                     .lineLimit(1)
 
                 Spacer()
