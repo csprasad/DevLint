@@ -1,53 +1,50 @@
-//
-//  CustomTextEditor.swift
-//  DevLint
-//
-//  Created by CS Prasad on 07/03/25.
-//
-
 import AppKit
 import SwiftUI
 
 struct CodeEditorView: NSViewRepresentable {
     @Binding var text: String
     @ObservedObject var themeManager: ThemeManager
+    var isEditable = true
 
     func makeNSView(context: Context) -> NSTextView {
         let textView = NSTextView()
         textView.string = text
-        textView.isEditable = true
+        textView.isEditable = isEditable
         textView.isSelectable = true
         textView.delegate = context.coordinator
         textView.usesFindBar = true
-
+        textView.isRichText = false
+        textView.allowsUndo = true
+        textView.font = NSFont.monospacedSystemFont(ofSize: 14, weight: .regular)
+        textView.textContainerInset = NSSize(width: 8, height: 8)
         optimizeTextView(textView)
-
+        updateTheme(for: textView)
         return textView
     }
 
-    /// Synchronizes the SwiftUI-bound text and theme into the given editor view while preserving the current selection.
-    /// 
-    /// Updates the view's string when it differs from the bound `text`, refreshes theme-related appearance if needed, and initiates syntax highlighting without changing the user's selection.
-    /// - Parameters:
-    ///   - textView: The `NSTextView` to update.
-    func updateNSView(_ textView: NSTextView, context _: Context) {
+    func updateNSView(_ textView: NSTextView, context: Context) {
         let selectedRange = textView.selectedRange()
+        textView.isEditable = isEditable
+
         if textView.string != text {
             textView.string = text
         }
 
-        updateThemeIfNeeded(for: textView)
-        asyncSyntaxHighlight(textView)
+        updateTheme(for: textView)
+        asyncSyntaxHighlight(textView, coordinator: context.coordinator)
 
-        textView.setSelectedRange(selectedRange)
+        let safeLocation = min(selectedRange.location, (textView.string as NSString).length)
+        let safeLength = min(selectedRange.length, (textView.string as NSString).length - safeLocation)
+        textView.setSelectedRange(NSRange(location: safeLocation, length: safeLength))
     }
 
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
     }
 
-    class Coordinator: NSObject, NSTextViewDelegate {
+    final class Coordinator: NSObject, NSTextViewDelegate {
         var parent: CodeEditorView
+        var highlightRequestID = UUID()
 
         init(_ parent: CodeEditorView) {
             self.parent = parent
@@ -59,70 +56,57 @@ struct CodeEditorView: NSViewRepresentable {
         }
     }
 
-    /// Configure an `NSTextView` for code-editing performance and no line wrapping.
-    /// 
-    /// Applies rendering and layout optimizations (lazy/non-contiguous layout), enables flexible resizing to improve scrolling performance, and disables line wrapping so the text container can grow horizontally without clipping lines.
-    ///
-    /// - Parameter textView: The `NSTextView` to configure.
     private func optimizeTextView(_ textView: NSTextView) {
-        let layoutManager = textView.layoutManager
-
-        //  Enable Lazy Rendering
-        layoutManager?.allowsNonContiguousLayout = true
-
-        //  Improve Scrolling Performance
-        textView.translatesAutoresizingMaskIntoConstraints = false
+        textView.layoutManager?.allowsNonContiguousLayout = true
         textView.isVerticallyResizable = true
         textView.isHorizontallyResizable = true
         textView.autoresizingMask = [.width, .height]
-
-        //  Disable Line Wrapping
         textView.textContainer?.heightTracksTextView = false
-        textView.textContainer?.containerSize = CGSize(width: CGFloat.greatestFiniteMagnitude,
-                                                       height: CGFloat.greatestFiniteMagnitude)
+        textView.textContainer?.containerSize = CGSize(
+            width: CGFloat.greatestFiniteMagnitude,
+            height: CGFloat.greatestFiniteMagnitude
+        )
         textView.textContainer?.widthTracksTextView = false
         textView.textContainer?.lineBreakMode = .byClipping
     }
 
-    /// Performs syntax highlighting for the given text view on a background queue and applies the resulting attributes on the main thread.
-    /// - Parameters:
-    ///   - textView: The `NSTextView` whose contents will be highlighted. The function preserves the view's current selection and will abort applying results if the text changes before updates are applied.
-    private func asyncSyntaxHighlight(_ textView: NSTextView) {
+    private func asyncSyntaxHighlight(_ textView: NSTextView, coordinator: Coordinator) {
         guard let textStorage = textView.textStorage else { return }
-        let originalText = textStorage.string
-        let selectedRange = textView.selectedRange()
+
+        let source = textView.string
+        let theme = themeManager.currentTheme
+        let requestID = UUID()
+        coordinator.highlightRequestID = requestID
 
         DispatchQueue.global(qos: .userInitiated).async {
-            let attributedString = NSMutableAttributedString(string: originalText)
-
-            SyntaxHighlighter.highlight(attributedString, using: themeManager.currentTheme)
+            let result = NSMutableAttributedString(string: source)
+            SyntaxHighlighter.highlight(result, using: theme)
 
             DispatchQueue.main.async {
-                guard textView.string == originalText else { return } // Prevent overwriting new edits
+                guard coordinator.highlightRequestID == requestID,
+                      textView.string == source else { return }
 
+                let selection = textView.selectedRange()
                 textStorage.beginEditing()
-                attributedString.enumerateAttributes(
-                    in: NSRange(
-                        location: 0,
-                        length: attributedString.length
-                    )
-                ) { attrs, range, _ in
-                    textStorage.setAttributes(attrs, range: range)
+                result.enumerateAttributes(
+                    in: NSRange(location: 0, length: result.length)
+                ) { attributes, range, _ in
+                    textStorage.setAttributes(attributes, range: range)
                 }
                 textStorage.endEditing()
 
-                // Restore cursor position
-                textView.setSelectedRange(selectedRange)
+                let safeLocation = min(selection.location, (textView.string as NSString).length)
+                let safeLength = min(selection.length, (textView.string as NSString).length - safeLocation)
+                textView.setSelectedRange(NSRange(location: safeLocation, length: safeLength))
             }
         }
     }
 
-    /// Updates the given text view's colors and font when its background color differs from the current theme.
-    /// - Parameter textView: The `NSTextView` whose background color, text color, insertion point color, and font will be synchronized to the current theme if they are out of date.
-    private func updateThemeIfNeeded(for textView: NSTextView) {
-        textView.backgroundColor = themeManager.currentTheme.backgroundColor
-        textView.textColor = themeManager.currentTheme.primaryColor
-        textView.insertionPointColor = themeManager.currentTheme.primaryColor
+    private func updateTheme(for textView: NSTextView) {
+        let theme = themeManager.currentTheme
+        textView.backgroundColor = theme.backgroundColor
+        textView.textColor = theme.primaryColor
+        textView.insertionPointColor = theme.primaryColor
         textView.font = NSFont.monospacedSystemFont(ofSize: 14, weight: .regular)
     }
 }
