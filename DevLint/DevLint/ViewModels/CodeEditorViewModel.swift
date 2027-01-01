@@ -15,6 +15,7 @@ final class CodeEditorViewModel: ObservableObject {
     }
     """
     @Published var lineNumbers: [Int] = [1]
+    @Published var formattedLineNumbers: [Int] = [1]
     @Published var formattedCode = ""
     @Published private(set) var formattingError: String?
     @Published private(set) var hasCopiedOutput = false
@@ -26,8 +27,10 @@ final class CodeEditorViewModel: ObservableObject {
         switch FormatterManager.shared.formatResult(code: inputCode) {
         case let .success(output):
             formattedCode = output
+            formattedLineNumbers = Self.lineNumbers(for: output)
         case let .failure(error):
             formattedCode = ""
+            formattedLineNumbers = [1]
             formattingError = error.localizedDescription
         }
     }
@@ -44,10 +47,14 @@ final class CodeEditorViewModel: ObservableObject {
         formattingError = nil
         hasCopiedOutput = false
         updateLineNumbers()
+        formattedLineNumbers = [1]
     }
 
     func updateLineNumbers() {
-        let lineCount = max(inputCode.components(separatedBy: .newlines).count, 1)
-        lineNumbers = Array(1...lineCount)
+        lineNumbers = Self.lineNumbers(for: inputCode)
+    }
+
+    private static func lineNumbers(for source: String) -> [Int] {
+        Array(1...max(source.components(separatedBy: .newlines).count, 1))
     }
 }
