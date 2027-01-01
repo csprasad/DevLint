@@ -1,10 +1,3 @@
-//
-//  CodeInputView.swift
-//  DevLint
-//
-//  Created by CS Prasad on 09/03/25.
-//
-
 import SwiftUI
 
 struct CodeInputView: View {
@@ -15,11 +8,7 @@ struct CodeInputView: View {
         EditorSectionView(
             text: $viewModel.inputCode,
             isEditable: true,
-            themeManager: themeManager,
-            lineNumbers: $viewModel.lineNumbers
+            themeManager: themeManager
         )
-        .onChange(of: viewModel.inputCode) { _ in
-            viewModel.updateLineNumbers()
-        }
     }
 }

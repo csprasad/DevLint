@@ -1,47 +1,46 @@
-> [!NOTE]
-> **Development is currently paused.**
->
-> DevLint is no longer under active development, but the project remains open for contributions, experimentation, and learning.
+# DevLint
 
-# DevLint 
-DevLint is a lightweight, native macOS application designed to help developers format, lint, and correct Swift syntax effortlessly. The project is currently in development, aiming to provide a minimal yet efficient tool for Swift developers who want a clean, readable, and well-structured codebase.
+DevLint is a native macOS workspace for formatting Swift source with [SwiftFormat](https://github.com/nicklockwood/SwiftFormat).
 
-## Preview
-![Custom Toolbar Demo](.github/images/App_screen_light.png)
-![Custom Toolbar Demo](.github/images/App_screen_dark.png)
+## Features
 
-## 🛠 Current Features (In Progress)
+- Native AppKit text editors with syntax highlighting and synchronized line-number rulers.
+- Side-by-side source and formatted output.
+- SwiftFormat integration with a predictable four-space indentation and 100-column style.
+- Open `.swift` source files and save formatted output.
+- Copy formatted output and clear the workspace.
+- Dark, light, and Solarized editor themes.
+- Formatting errors are reported; failed formatting never silently replaces the output with unformatted source.
+- macOS-native window sizing, scrolling, text selection, undo, and find support.
 
-- ✅ Basic Syntax Highlighting – Supports Swift keywords, types, operators, and comments.
-- ✅ Editable Code Editor – A smooth, scrollable text editor with line numbering.
-- ✅ Auto-Indentation & Formatting – Adjusts spacing and structure for better readability.
-- ✅ Error Detection (Work in Progress) – Highlights syntax mistakes.
-- ✅ Bracket Matching (Coming Soon) – Highlights matching {}, (), and [].
+## Requirements
 
-## 💪 Development Status
+- macOS 12.7 or later.
+- Xcode 15 or later.
 
-- The core editor is functional and supports syntax highlighting for Swift.
-- Work in progress: Enhancing error highlighting, bracket matching, and auto-formatting.
-- Upcoming features include SwiftLint integration, theme customization, and multi-tab support.
+## Build
 
-## 🎯 Goals Before First Release
+1. Clone the repository.
+2. Open `DevLint/DevLint.xcodeproj` in Xcode.
+3. Allow Xcode to resolve the Swift Package dependencies.
+4. Select the `DevLint` scheme and run.
 
-- Ensure a stable and efficient Swift editor experience.
-- Improve performance while handling large Swift files.
-- Provide basic customization options (theme, font size, etc.).
+To run the unit tests from Terminal:
 
-## 🔍 Future Roadmap
+```sh
+xcodebuild test \
+  -project DevLint/DevLint.xcodeproj \
+  -scheme DevLint \
+  -destination 'platform=macOS' \
+  CODE_SIGNING_ALLOWED=NO
+```
 
-- Advanced SwiftLint Integration – Real-time linting and auto-fix suggestions.
-- Swift Playground Mode – Quickly test and experiment with Swift snippets.
-- Xcode Integration – Seamless workflow with existing projects.
-- Support for More Languages – Expand beyond Swift in future versions.
+## Formatting behavior
 
-## 🚀 Want to Contribute or Stay Updated?
+DevLint uses the SwiftFormat library directly. The app configures four-space indentation, LF line endings, a 100-column target, and preservation of existing argument/parameter/return-type wrapping where possible. The `DevLint/DevLint/.swiftformat` file contains the corresponding command-line configuration for contributors.
 
-Since DevLint is still in early development, feedback and suggestions are highly valuable! Let me know if you have ideas or features you'd like to see. 🔥
+SwiftFormat is a source formatter, not a compiler or a Swift type checker. It normalizes supported formatting patterns; it does not repair arbitrary syntax errors or guarantee that code compiles. Invalid source is reported as a formatting failure rather than presented as successful output.
 
-## 📜 License  
-MIT License  
+## License
 
-
+See [LICENSE](LICENSE).

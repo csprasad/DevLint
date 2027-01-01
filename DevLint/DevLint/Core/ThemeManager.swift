@@ -62,7 +62,7 @@ class ThemeManager: ObservableObject {
         ),
         ThemeModel(
             name: "Solarized",
-            primaryColor: NSColor.yellow,
+            primaryColor: NSColor(hex: "#657B83"),
             backgroundColor: NSColor(red: 0.99, green: 0.96, blue: 0.89, alpha: 1),
             font: .system(size: 14, weight: .regular, design: .monospaced),
             keywordColor: NSColor(hex: "#268BD2"),
