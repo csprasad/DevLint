@@ -1,3 +1,5 @@
+# Swift language version supported by the project
+--swiftversion 5.0
 # DevLint Swift formatting conventions
 --indent 4
 --linebreaks lf
@@ -5,3 +7,4 @@
 --wraparguments preserve
 --wrapparameters preserve
 --wrapreturntype never
+--wrapeffects never
