@@ -1,49 +1,41 @@
-//
-//  CodeFormatter.swift
-//  DevLint
-//
-//  Created by CS Prasad on 17/03/25.
-//
-
 import Foundation
 
-// MARK: - CodeFormatter Protocol to make formatting engine replaceable
 protocol CodeFormatter {
     func format(code: String) throws -> String
 }
 
-// MARK: - Formatter Manager to allow easy switching
-class FormatterManager {
+final class FormatterManager {
     static let shared = FormatterManager()
 
-    private var formatter: CodeFormatter
+    private let formatter: CodeFormatter
 
     init(formatter: CodeFormatter = SwiftFormatAdapter()) {
         self.formatter = formatter
     }
 
-    /// Format the provided source code using the configured formatter.
-    /// - Parameter code: The source code to format.
-    /// - Returns: The formatted source code. If formatting fails, returns the original `code`.
-    func format(code: String) -> String {
+    func formatResult(code: String) -> Result<String, FormatterError> {
         do {
-            return try formatter.format(code: code)
-        } catch _ as FormatterError {
-            return code // Return unformatted code if formatting fails
+            return .success(try formatter.format(code: code))
+        } catch let error as FormatterError {
+            return .failure(error)
         } catch {
-            return code
+            return .failure(.formattingFailed(error.localizedDescription))
         }
+    }
+
+    /// Compatibility helper for callers that intentionally keep the original text on failure.
+    func format(code: String) -> String {
+        (try? formatter.format(code: code)) ?? code
     }
 }
 
-// MARK: - Define a custom error type for format failures
-enum FormatterError: Error {
+enum FormatterError: LocalizedError {
     case formattingFailed(String)
 
-    var localizedDescription: String {
+    var errorDescription: String? {
         switch self {
-        case .formattingFailed(let message):
-            return "Formatting Error: \(message)"
+        case let .formattingFailed(message):
+            return "Formatting failed: \(message)"
         }
     }
 }
