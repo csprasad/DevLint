@@ -98,7 +98,7 @@ struct CodeEditorView: NSViewRepresentable {
 
     final class Coordinator: NSObject, NSTextViewDelegate {
         var parent: CodeEditorView
-        weak var rulerView: LineNumberRulerView?
+        fileprivate weak var rulerView: LineNumberRulerView?
         var boundsObserver: NSObjectProtocol?
         private var highlightRequestID = UUID()
         private var lastHighlightedText: String?
