@@ -9,7 +9,7 @@ struct ContentView: View {
 
     var body: some View {
         CodeEditorContainer(themeManager: themeManager)
-            .frame(minWidth: 960, minHeight: 620)
+            .frame(minWidth: 1000, minHeight: 640)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
