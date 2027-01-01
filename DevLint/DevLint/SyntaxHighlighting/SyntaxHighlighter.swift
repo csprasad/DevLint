@@ -1,85 +1,97 @@
-//
-//  SyntaxHighlighter.swift
-//  DevLint
-//
-//  Created by CS Prasad on 03/03/25.
-//
-
 import AppKit
-import SwiftUI
 
 enum SyntaxHighlighter {
-    /// Apply syntax highlighting to a mutable attributed string using colors from a theme.
-    /// - Parameters:
-    ///   - attributedString: The `NSMutableAttributedString` to modify in place; its font and foreground colors will be updated to reflect syntax highlighting.
-    ///   - theme: A `ThemeModel` providing colors for syntax categories (keywords, types, strings, comments, etc.)
     static func highlight(_ attributedString: NSMutableAttributedString, using theme: ThemeModel) {
-        let defaultTextColor: NSColor = theme.primaryColor
+        let source = attributedString.string
+        let fullRange = NSRange(location: 0, length: (source as NSString).length)
 
-        let text = attributedString.string
-        let range = NSRange(location: 0, length: text.utf16.count)
+        attributedString.addAttributes(
+            [
+                .font: NSFont.monospacedSystemFont(ofSize: 14, weight: .regular),
+                .foregroundColor: theme.primaryColor
+            ],
+            range: fullRange
+        )
 
-        // Default style
-        let font = NSFont.monospacedSystemFont(ofSize: 14, weight: .regular)
-        attributedString.addAttribute(.font, value: font, range: range)
-        attributedString.addAttribute(.foregroundColor, value: defaultTextColor, range: range)
+        // Strings are protected first so comment markers inside string literals
+        // are never mistaken for actual comments.
+        let stringPatterns = [
+            #""".*?"""#,
+            #"#+"(?:\\.|[^"\\])*"#+"#,
+            #""(?:\\.|[^"\\])*""#
+        ]
+        var protectedRanges: [NSRange] = []
 
-        let patterns: [(String, NSColor)] = [
-            // Keywords (Functions, Control Flow, Declarations)
-            ("\\b(import|struct|class|let|var|func|return|if|else|while|for|switch|case|"
-             + "break|continue|enum|protocol|extension|defer|do|try|catch|throw)\\b",
-             theme.keywordColor),
+        for pattern in stringPatterns {
+            protectedRanges += apply(
+                pattern: pattern,
+                color: theme.stringColor,
+                to: attributedString,
+                excluding: protectedRanges
+            )
+        }
 
-            // Type Names (Swift Built-in Types)
-            ("\\b(Int|Double|Float|String|Bool|Array|Dictionary|Set|Optional)\\b", theme.typeColor),
+        let commentPatterns = [
+            #"//[^\n]*"#,
+            #"/\*[\s\S]*?\*/"#
+        ]
+        for pattern in commentPatterns {
+            protectedRanges += apply(
+                pattern: pattern,
+                color: theme.commentColor,
+                to: attributedString,
+                excluding: protectedRanges
+            )
+        }
 
-            // Operators (+, -, *, /, &&, ||, etc.)
-            ("[+\\-*/%=&|<>!~^]+", theme.operatorColor),
-
-            // Strings (Normal and Raw)
-            ("#?\"(.*?)\"#?", theme.stringColor),
-
-            // Numbers (Integers and Floating-Point)
-            ("\\b\\d+(?:\\.\\d+)?\\b", theme.numberColor),
-
-            // Boolean Literals (true, false, nil)
-            ("\\b(true|false|nil)\\b", theme.booleanColor),
-
-            // Comments (Single-line and Multi-line)
-            ("//[^\\n]*", theme.commentColor),
-            ("/\\*.*?\\*/", theme.commentColor),
-
-            // Attributes (@State, @Binding, @Environment)
-            ("@\\b(available|discardableResult|objc|State|Environment|Published|Binding)\\b", theme.attributeColor),
-
-            // Preprocessor Directives (#if, #else, #endif)
-            ("#\\b(if|else|elseif|endif|warning|error|selector|"
-             + "function|line|file|sourceLocation)\\b", theme.preprocessorColor),
-
-            // Escape Sequences (\n, \t, Unicode Characters)
-            ("\\\\(n|t|r|0|u\\{[0-9A-Fa-f]+\\})", theme.escapeColor),
-
-            // Function Names (Custom Function Highlighting)
-            ("\\b[a-zA-Z_][a-zA-Z0-9_]*\\s*\\(", theme.functionColor),
-
-            // Enum Cases (e.g., .caseOne)
-            ("\\bcase\\s+[a-zA-Z_][a-zA-Z0-9_]*", theme.enumColor),
-
-            // Struct, Class, Protocol Names
-            ("\\b(struct|class|protocol)\\s+[A-Za-z_][A-Za-z0-9_]*", theme.structColor),
-
-            // Braces, Parentheses, Commas, Semicolons
-            ("[{}\\[\\](),;:]", theme.punctuationColor)
+        let tokenPatterns: [(String, NSColor)] = [
+            (#"@[A-Za-z_][A-Za-z0-9_]*"#, theme.attributeColor),
+            (#"#[A-Za-z_][A-Za-z0-9_]*"#, theme.preprocessorColor),
+            (#"\b(import|struct|class|let|var|func|return|if|else|guard|while|for|in|switch|case|default|break|continue|enum|protocol|extension|defer|do|try|catch|throw|where|as|is|some|any|async|await|throws|rethrows|actor|associatedtype|typealias|init|deinit|subscript|static|final|override|private|fileprivate|internal|public|open|mutating|nonmutating|nonisolated|lazy|weak|unowned|self|Self|super)\b"#, theme.keywordColor),
+            (#"\b(Int|Double|Float|String|Bool|Array|Dictionary|Set|Optional|Void|Never|Any|Error|Result|Character|UInt|UInt8|UInt16|UInt32|UInt64|Int8|Int16|Int32|Int64)\b"#, theme.typeColor),
+            (#"\b(true|false|nil)\b"#, theme.booleanColor),
+            (#"\b[A-Za-z_][A-Za-z0-9_]*(?=\s*\()"#, theme.functionColor),
+            (#"\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b"#, theme.numberColor),
+            (#"[+\-*/%=&|<>!~^?]+"#, theme.operatorColor),
+            (#"[{}\[\](),;:.]"#, theme.punctuationColor)
         ]
 
-        for (pattern, color) in patterns {
-            if let regex = try? NSRegularExpression(pattern: pattern, options: [.dotMatchesLineSeparators]) {
-                regex.enumerateMatches(in: text, options: [], range: range) { match, _, _ in
-                    if let matchRange = match?.range {
-                        attributedString.addAttribute(.foregroundColor, value: color, range: matchRange)
-                    }
-                }
-            }
+        for (pattern, color) in tokenPatterns {
+            _ = apply(
+                pattern: pattern,
+                color: color,
+                to: attributedString,
+                excluding: protectedRanges
+            )
         }
+
+        _ = fullRange
+    }
+
+    @discardableResult
+    private static func apply(
+        pattern: String,
+        color: NSColor,
+        to attributedString: NSMutableAttributedString,
+        excluding protectedRanges: [NSRange]
+    ) -> [NSRange] {
+        let source = attributedString.string
+        let searchRange = NSRange(location: 0, length: (source as NSString).length)
+        guard let regex = try? NSRegularExpression(
+            pattern: pattern,
+            options: [.dotMatchesLineSeparators]
+        ) else { return [] }
+
+        var appliedRanges: [NSRange] = []
+        regex.enumerateMatches(in: source, range: searchRange) { match, _, _ in
+            guard let range = match?.range else { return }
+            let overlapsProtectedText = protectedRanges.contains { protected in
+                NSIntersectionRange(range, protected).length > 0
+            }
+            guard !overlapsProtectedText else { return }
+            attributedString.addAttribute(.foregroundColor, value: color, range: range)
+            appliedRanges.append(range)
+        }
+        return appliedRanges
     }
 }
