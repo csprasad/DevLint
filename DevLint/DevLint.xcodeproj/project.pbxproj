@@ -320,6 +320,7 @@
 			mainGroup = C81EF12D2D6B1D6A001B3B5E;
 			packageReferences = (
 				C88818B72D6B9C0D00C62F85 /* XCRemoteSwiftPackageReference "SwiftFormat" */,
+				D10000000000000000000007 /* XCRemoteSwiftPackageReference "swift-syntax" */,
 			);
 			productRefGroup = C81EF1372D6B1D6A001B3B5E /* Products */;
 			projectDirPath = "";
