@@ -1,81 +1,62 @@
-//
-//  CustomToolbar.swift
-//  DevLint
-//
-//  Created by CS Prasad on 10/03/25.
-//
-
 import SwiftUI
+
 struct CustomToolbar: View {
     @ObservedObject var themeManager: ThemeManager
     @ObservedObject var viewModel: CodeEditorViewModel
     @Binding var isFormatting: Bool
 
+    private var selectedTheme: Binding<ThemeModel> {
+        Binding(
+            get: { themeManager.currentTheme },
+            set: { themeManager.setTheme(name: $0.name) }
+        )
+    }
+
     var body: some View {
         HStack(spacing: 12) {
-            HStack {
-                Text("Enter Code")
-                    .font(themeManager.currentTheme.font)
-                Spacer()
+            Text("Source")
+                .font(.headline)
 
-                Picker("Theme", selection: $themeManager.currentTheme) {
-                    ForEach(themeManager.availableThemes) { theme in
-                        Text(theme.name)
-                            .tag(theme)
-                    }
-                }
-                .font(themeManager.currentTheme.font)
-                .pickerStyle(MenuPickerStyle())
-                .frame(width: 150)
+            Spacer(minLength: 8)
 
-                ToolbarButton(icon: themeManager.isDarkMode ? "sun.max.fill" : "moon.fill",
-                              tooltip: "Dark mode toggle", action: {
-                    themeManager.isDarkMode.toggle()
-                })
-
-                // Feat: -  Implement share button logic
-//                ToolbarButton(icon: "square.and.arrow.up", tooltip: "Share Code", action: {
-//                    // Share Action
-//                })
-
-                HStack {
-                    // Feat: -
-                    // Right now this toolbar buttons are only optional to icon or title later
-                    // move it to support both icon & title for format button ex., icon: "wand.and.stars"
-                    ToolbarButton(text: "Format", tooltip: "Format Code", action: {
-                        isFormatting = true
-                        viewModel.formatSwiftCode()
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                            isFormatting = false
-                        }
-                    })
-
-                    if isFormatting {
-                        ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle())
-                            .frame(width: 16, height: 16)
-                            .scaleEffect(0.5)
-                    }
+            Picker("Theme", selection: selectedTheme) {
+                ForEach(themeManager.availableThemes) { theme in
+                    Text(theme.name).tag(theme)
                 }
             }
+            .frame(width: 150)
 
-            Spacer(minLength: 0)
-            Divider()
-            Spacer(minLength: 0)
+            ToolbarButton(
+                icon: themeManager.isDarkMode ? "sun.max.fill" : "moon.fill",
+                tooltip: "Toggle dark appearance"
+            ) {
+                themeManager.isDarkMode.toggle()
+            }
 
-            HStack(spacing: 12) {
-                Text("Formatted Code")
-                    .font(themeManager.currentTheme.font)
-                Spacer()
-                ToolbarButton(text: "Copy", tooltip: "Copy formatted code", action: {
-                    viewModel.copyToClipboard()
-                })
-                ToolbarButton(text: "Clear", tooltip: "Clear all code", action: {
-                    viewModel.clear()
-                })
+            ToolbarButton(text: "Format", tooltip: "Format Swift source") {
+                isFormatting = true
+                viewModel.formatSwiftCode()
+                isFormatting = false
+            }
+
+            if isFormatting {
+                ProgressView().controlSize(.small)
+            }
+
+            Spacer(minLength: 8)
+
+            Text("Formatted output")
+                .font(.headline)
+
+            ToolbarButton(text: "Copy", tooltip: "Copy formatted output") {
+                viewModel.copyToClipboard()
+            }
+            .disabled(viewModel.formattedCode.isEmpty)
+
+            ToolbarButton(text: "Clear", tooltip: "Clear both editors") {
+                viewModel.clear()
             }
         }
-        .frame(maxWidth: .infinity)
         .padding(.horizontal, 10)
     }
 }
