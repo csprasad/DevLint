@@ -1,10 +1,3 @@
-//
-//  DevLintTests.swift
-//  DevLintTests
-//
-//  Created by CS Prasad on 18/03/25.
-//
-
 import XCTest
 @testable import DevLint
 
@@ -34,6 +27,24 @@ final class DevLintTests: XCTestCase {
         let manager = FormatterManager(formatter: formatter)
 
         XCTAssertEqual(manager.format(code: input), input)
+    }
+
+    func testFormatResultReturnsFormattedOutput() {
+        let manager = FormatterManager(formatter: StubFormatter { _ in "let value = 42" })
+
+        XCTAssertEqual(try? manager.formatResult(code: "let value=42").get(), "let value = 42")
+    }
+
+    func testFormatResultPreservesFormatterError() {
+        let manager = FormatterManager(formatter: StubFormatter { _ in
+            throw FormatterError.formattingFailed("Invalid source")
+        })
+
+        guard case let .failure(error) = manager.formatResult(code: "invalid") else {
+            return XCTFail("Expected formatting failure")
+        }
+
+        XCTAssertEqual(error.localizedDescription, "Formatting failed: Invalid source")
     }
 
     func testSwiftFormatAdapterFormatsSwiftSource() throws {
