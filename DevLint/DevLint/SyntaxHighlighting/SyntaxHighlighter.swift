@@ -17,9 +17,9 @@ enum SyntaxHighlighter {
         var protectedRanges: [NSRange] = []
 
         let stringPatterns = [
-            "\"\\\"\\\"\\\"[\\\\s\\\\S]*?\\\"\\\"\\\"",
-            "[#]+\\\"(?:\\\\\\\\.|[^\\\"\\\\\\\\])*\\\"[#]+",
-            "\\"(?:\\\\\\\\.|[^\\\"\\\\\\\\])*\\""
+            "\"\"\"[\\s\\S]*?\"\"\"",
+            "[#]+\"(?:\\\\.|[^\"\\\\])*\"[#]+",
+            "\"(?:\\\\.|[^\"\\\\])*\""
         ]
 
         for pattern in stringPatterns {
@@ -39,13 +39,13 @@ enum SyntaxHighlighter {
         }
 
         let tokenPatterns: [(String, NSColor)] = [
-            ("\\\\b(import|struct|class|enum|protocol|extension|actor|let|var|func|return|if|else|guard|while|for|in|switch|case|break|continue|defer|do|try|catch|throw|async|await|throws|some|any|self|Self)\\\\b", theme.keywordColor),
-            ("\\\\b(Int|Int8|Int16|Int32|Int64|UInt|Double|Float|String|Bool|Array|Dictionary|Set|Optional|Void|Any|Never)\\\\b", theme.typeColor),
-            ("\\\\b(true|false|nil)\\\\b", theme.booleanColor),
-            ("\\\\b\\\\d+(?:\\\\.\\\\d+)?\\\\b", theme.numberColor),
-            ("[+\\\\-*/%=&|<>!~^]+", theme.operatorColor),
+            ("\\b(import|struct|class|enum|protocol|extension|actor|let|var|func|return|if|else|guard|while|for|in|switch|case|break|continue|defer|do|try|catch|throw|async|await|throws|some|any|self|Self)\\b", theme.keywordColor),
+            ("\\b(Int|Int8|Int16|Int32|Int64|UInt|Double|Float|String|Bool|Array|Dictionary|Set|Optional|Void|Any|Never)\\b", theme.typeColor),
+            ("\\b(true|false|nil)\\b", theme.booleanColor),
+            ("\\b\\d+(?:\\.\\d+)?\\b", theme.numberColor),
+            ("[+\\-*/%=&|<>!~^]+", theme.operatorColor),
             ("@[A-Za-z_][A-Za-z0-9_]*", theme.attributeColor),
-            ("[{}\\\\[\\\\](),;:]", theme.punctuationColor)
+            ("[{}\\[\\](),;:]", theme.punctuationColor)
         ]
 
         for (pattern, color) in tokenPatterns {
@@ -55,21 +55,21 @@ enum SyntaxHighlighter {
             }
         }
 
-        let functionPattern = "\\\\b([A-Za-z_][A-Za-z0-9_]*)\\\\s*(?=\\\\()"
+        let functionPattern = "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()"
         for match in matches(functionPattern, in: source, range: fullRange) {
             let range = match.range(at: 1)
             guard range.location != NSNotFound, !overlaps(range, protectedRanges) else { continue }
             attributedString.addAttribute(.foregroundColor, value: theme.functionColor, range: range)
         }
 
-        let declarationPattern = "\\\\b(struct|class|enum|protocol|actor)\\\\s+([A-Za-z_][A-Za-z0-9_]*)"
+        let declarationPattern = "\\b(struct|class|enum|protocol|actor)\\s+([A-Za-z_][A-Za-z0-9_]*)"
         for match in matches(declarationPattern, in: source, range: fullRange) {
             let range = match.range(at: 2)
             guard range.location != NSNotFound, !overlaps(range, protectedRanges) else { continue }
             attributedString.addAttribute(.foregroundColor, value: theme.structColor, range: range)
         }
 
-        let escapePattern = "\\\\\\\\(n|t|r|0|u\\\\{[0-9A-Fa-f]+\\\\})"
+        let escapePattern = "\\\\(n|t|r|0|u\\{[0-9A-Fa-f]+\\})"
         for match in matches(escapePattern, in: source, range: fullRange) {
             guard protectedRanges.contains(where: { NSIntersectionRange($0, match.range).length > 0 }) else {
                 continue
