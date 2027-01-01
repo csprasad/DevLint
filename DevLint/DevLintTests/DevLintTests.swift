@@ -54,6 +54,23 @@ final class DevLintTests: XCTestCase {
 
         XCTAssertTrue(result.contains("let value = 42"))
     }
+
+    func testSwiftFormatAdapterAcceptsValidMultilineString() throws {
+        let adapter = SwiftFormatAdapter()
+        let source = """
+        func message() -> String {
+            """
+            Hello,
+            \(name)!
+            """
+        }
+        """
+
+        let result = try adapter.format(code: source)
+
+        XCTAssertTrue(result.contains("Hello,"))
+        XCTAssertTrue(result.contains("\\(name)!"))
+    }
 }
 
 private struct StubFormatter: CodeFormatter {
