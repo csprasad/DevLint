@@ -1,0 +1,44 @@
+name: macOS Build and Tests
+
+on:
+  push:
+    branches:
+      - release/v1-clean
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devlint-macos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-test:
+    name: Build and test DevLint
+    runs-on: macos-14
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          xcode-select -p
+          xcodebuild -version
+
+      - name: Resolve Swift packages
+        run: xcodebuild -resolvePackageDependencies -project DevLint/DevLint.xcodeproj -scheme DevLint
+
+      - name: Build and run tests
+        run: |
+          xcodebuild test \
+            -project DevLint/DevLint.xcodeproj \
+            -scheme DevLint \
+            -destination 'platform=macOS' \
+            -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO
