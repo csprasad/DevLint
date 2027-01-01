@@ -57,14 +57,14 @@ final class DevLintTests: XCTestCase {
 
     func testSwiftFormatAdapterAcceptsValidMultilineString() throws {
         let adapter = SwiftFormatAdapter()
-        let source = """
+        let source = #"""
         func message() -> String {
             """
             Hello,
             \(name)!
             """
         }
-        """
+        """#
 
         let result = try adapter.format(code: source)
 
