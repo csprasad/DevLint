@@ -44,7 +44,8 @@ final class DevLintTests: XCTestCase {
         XCTAssertThrowsError(
             try SwiftSyntaxValidator().validate("struct Gre eting {}")
         ) { error in
-            guard case let FormatterError.invalidSwiftSyntax(diagnostics) = error else {
+            guard let formatterError = error as? FormatterError,
+                  case let .invalidSwiftSyntax(diagnostics) = formatterError else {
                 return XCTFail("Expected invalidSwiftSyntax, got: \(error)")
             }
             XCTAssertFalse(diagnostics.isEmpty)
@@ -56,7 +57,8 @@ final class DevLintTests: XCTestCase {
         XCTAssertThrowsError(
             try SwiftFormatAdapter().format(code: "struct Gre eting {}")
         ) { error in
-            guard case FormatterError.invalidSwiftSyntax = error else {
+            guard let formatterError = error as? FormatterError,
+                  case .invalidSwiftSyntax = formatterError else {
                 return XCTFail("Expected syntax validation to fail before formatting, got: \(error)")
             }
         }
