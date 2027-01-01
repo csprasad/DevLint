@@ -1,10 +1,3 @@
-//
-//  CodeInputView.swift
-//  DevLint
-//
-//  Created by CS Prasad on 09/03/25.
-//
-
 import SwiftUI
 
 struct CodeInputView: View {
