@@ -1,29 +1,25 @@
-name: SwiftFormat PR Checks
+name: macOS Build and Tests
 
 on:
   pull_request:
-    branches:
-      - main
+    branches: [main]
+  push:
+    branches: [main]
 
 jobs:
-  swiftformat:
-    name: Run SwiftFormat
-    runs-on: macos-latest  # Using macOS because SwiftFormat requires it
-
+  build-and-test:
+    runs-on: macos-14
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install SwiftFormat
-        run: brew install swiftformat
+      - name: Select Xcode
+        run: xcode-select -p
 
-      - name: Run SwiftFormat (without committing)
-        run: swiftformat .
-
-      - name: Post Formatting Suggestions to PR
-        uses: reviewdog/action-suggester@v1
-        with:
-          tool_name: SwiftFormat
-          fail_on_error: true
-          filter_mode: file
-          level: warning
+      - name: Build and test
+        run: |
+          xcodebuild test \
+            -project DevLint/DevLint.xcodeproj \
+            -scheme DevLint \
+            -destination 'platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO
