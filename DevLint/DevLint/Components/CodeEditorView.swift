@@ -14,7 +14,14 @@ struct CodeEditorView: NSViewRepresentable {
         scrollView.borderType = .noBorder
         scrollView.drawsBackground = true
 
-        let textView = NSTextView(frame: .zero)
+        // Install the ruler before sizing the document view so the scroll view
+        // reserves its gutter width before the text container is configured.
+        let ruler = LineNumberRulerView(scrollView: scrollView)
+        scrollView.verticalRulerView = ruler
+        scrollView.hasVerticalRuler = true
+        scrollView.rulersVisible = true
+
+        let textView = NSTextView(frame: scrollView.contentView.bounds)
         textView.string = text
         textView.isEditable = isEditable
         textView.isSelectable = true
@@ -35,18 +42,13 @@ struct CodeEditorView: NSViewRepresentable {
         textView.textContainer?.widthTracksTextView = true
         textView.textContainer?.heightTracksTextView = false
         textView.textContainer?.containerSize = NSSize(
-            width: scrollView.contentSize.width,
+            width: scrollView.contentView.bounds.width,
             height: CGFloat.greatestFiniteMagnitude
         )
         textView.layoutManager?.allowsNonContiguousLayout = true
 
         scrollView.documentView = textView
-
-        let ruler = LineNumberRulerView(scrollView: scrollView)
         ruler.clientView = textView
-        scrollView.verticalRulerView = ruler
-        scrollView.hasVerticalRuler = true
-        scrollView.rulersVisible = true
 
         context.coordinator.rulerView = ruler
         updateTheme(for: textView, in: scrollView)
@@ -140,7 +142,7 @@ private final class LineNumberRulerView: NSRulerView {
 
     init(scrollView: NSScrollView) {
         super.init(scrollView: scrollView, orientation: .verticalRuler)
-        ruleThickness = 46
+        ruleThickness = 40
     }
 
     required init(coder: NSCoder) {
@@ -156,6 +158,8 @@ private final class LineNumberRulerView: NSRulerView {
 
         NSColor.textBackgroundColor.setFill()
         bounds.fill()
+        NSColor.separatorColor.withAlphaComponent(0.35).setFill()
+        NSRect(x: bounds.maxX - 1, y: bounds.minY, width: 1, height: bounds.height).fill()
 
         let visibleGlyphRange = layoutManager.glyphRange(
             forBoundingRect: textView.visibleRect,
