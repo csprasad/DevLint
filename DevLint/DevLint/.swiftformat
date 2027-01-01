@@ -1,0 +1,7 @@
+# DevLint Swift formatting conventions
+--indent 4
+--linebreaks lf
+--maxwidth 100
+--wraparguments preserve
+--wrapparameters preserve
+--wrapreturntype preserve
