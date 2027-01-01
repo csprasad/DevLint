@@ -1,10 +1,4 @@
-//
-//  DevLintApp.swift
-//  DevLint
-//
-//  Created by CS Prasad on 23/02/25.
-//
-
+import AppKit
 import SwiftUI
 
 @main
@@ -14,21 +8,22 @@ struct DevLintApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView(themeManager: themeManager)
-                .frame(minWidth: 800, minHeight: 500) // Default opening size
                 .onAppear {
                     themeManager.applyAppearance()
-                    if let window = NSApp.windows.first {
-                        window.setContentSize(NSSize(width: 800, height: 500)) // Default size
-                        window.minSize = NSSize(width: 800, height: 500) // Set min size
-                        window.maxSize = NSSize(width: 1600, height: 1000) // Optional max size
+                    DispatchQueue.main.async {
+                        guard let window = NSApp.windows.first else { return }
+                        window.title = "DevLint"
+                        window.titleVisibility = .visible
+                        window.minSize = NSSize(width: 900, height: 600)
+                        if window.frame.width < 900 || window.frame.height < 600 {
+                            window.setContentSize(NSSize(width: 1180, height: 760))
+                        }
                     }
                 }
         }
-
-        // Custom Toolbar
-        .windowStyle(HiddenTitleBarWindowStyle()) // Removes default macOS title bar
+        .windowStyle(DefaultWindowStyle())
         .commands {
-            ToolbarCommands() // Enables custom toolbar
+            ToolbarCommands()
         }
     }
 }
