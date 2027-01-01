@@ -18,6 +18,11 @@ struct CodeEditorView: NSViewRepresentable {
         scrollView.hasHorizontalScroller = false
         scrollView.autohidesScrollers = true
 
+        let ruler = LineNumberRulerView(scrollView: scrollView)
+        scrollView.verticalRulerView = ruler
+        scrollView.hasVerticalRuler = true
+        scrollView.rulersVisible = true
+
         let textView = NSTextView(frame: scrollView.contentView.bounds)
         textView.string = text
         textView.delegate = context.coordinator
@@ -50,11 +55,7 @@ struct CodeEditorView: NSViewRepresentable {
 
         scrollView.documentView = textView
 
-        let ruler = LineNumberRulerView(scrollView: scrollView)
         ruler.clientView = textView
-        scrollView.verticalRulerView = ruler
-        scrollView.hasVerticalRuler = true
-        scrollView.rulersVisible = true
         scrollView.contentView.postsBoundsChangedNotifications = true
 
         context.coordinator.rulerView = ruler
