@@ -13,18 +13,24 @@ struct CustomToolbar: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
+            ToolbarButton(icon: "folder", tooltip: "Open a Swift source file") {
+                viewModel.openSourceFile()
+            }
+
+            Divider().frame(height: 20)
+
             Text("Source")
                 .font(.headline)
 
-            Spacer(minLength: 8)
+            Spacer(minLength: 4)
 
             Picker("Theme", selection: selectedTheme) {
                 ForEach(themeManager.availableThemes) { theme in
                     Text(theme.name).tag(theme)
                 }
             }
-            .frame(width: 150)
+            .frame(width: 145)
 
             ToolbarButton(
                 icon: themeManager.isDarkMode ? "sun.max.fill" : "moon.fill",
@@ -43,10 +49,15 @@ struct CustomToolbar: View {
                 ProgressView().controlSize(.small)
             }
 
-            Spacer(minLength: 8)
+            Spacer(minLength: 4)
 
             Text("Formatted output")
                 .font(.headline)
+
+            ToolbarButton(icon: "square.and.arrow.down", tooltip: "Save formatted Swift file") {
+                viewModel.saveFormattedOutput()
+            }
+            .disabled(viewModel.formattedCode.isEmpty)
 
             ToolbarButton(text: "Copy", tooltip: "Copy formatted output") {
                 viewModel.copyToClipboard()
