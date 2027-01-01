@@ -3,7 +3,7 @@ name: macOS Build and Tests
 on:
   push:
     branches:
-      - release/v1-clean
+      - '**'
   pull_request:
     branches:
       - main
