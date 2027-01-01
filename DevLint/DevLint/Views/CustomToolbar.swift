@@ -14,6 +14,7 @@ struct CustomToolbar: View {
             }
             .help("Open Swift file")
             .accessibilityLabel("Open Swift file")
+            .keyboardShortcut("o", modifiers: .command)
 
             Divider()
                 .frame(height: 22)
@@ -72,12 +73,14 @@ struct CustomToolbar: View {
             }
             .help("Save formatted output")
             .accessibilityLabel("Save formatted output")
+            .keyboardShortcut("s", modifiers: .command)
             .disabled(viewModel.formattedCode.isEmpty)
 
             Button("Copy") {
                 viewModel.copyToClipboard()
             }
             .disabled(viewModel.formattedCode.isEmpty)
+            .keyboardShortcut("c", modifiers: [.command, .shift])
 
             Button("Clear", role: .destructive) {
                 viewModel.clear()
