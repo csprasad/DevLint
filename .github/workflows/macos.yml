@@ -12,9 +12,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: devlint-macos-${{ github.ref }}
-  cancel-in-progress: false
 
 jobs:
   build-and-test:
