@@ -3,7 +3,7 @@ name: macOS Build and Tests
 on:
   push:
     branches:
-      - release/v1-clean
+      - main
   pull_request:
     branches:
       - main
@@ -16,7 +16,7 @@ permissions:
 jobs:
   build-and-test:
     name: Build and test DevLint
-    runs-on: macos-14
+    runs-on: xcode-27
     timeout-minutes: 30
 
     steps:
