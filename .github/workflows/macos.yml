@@ -12,10 +12,9 @@ on:
 permissions:
   contents: read
 
-
 jobs:
-  build-and-test:
-    name: Build and test DevLint
+  validate-and-build:
+    name: Validate, test, and build DevLint
     runs-on: xcode-27
     timeout-minutes: 30
 
@@ -28,14 +27,38 @@ jobs:
           xcode-select -p
           xcodebuild -version
 
+      - name: Validate Swift syntax
+        run: |
+          find DevLint -name '*.swift' -print0 | xargs -0 -n 1 swiftc -frontend -parse
+
+      - name: Install SwiftFormat
+        run: |
+          if ! command -v swiftformat >/dev/null 2>&1; then
+            brew install swiftformat
+          fi
+          swiftformat --version
+
+      - name: Check Swift formatting
+        run: swiftformat --lint --config DevLint/DevLint/.swiftformat DevLint
+
       - name: Resolve Swift packages
         run: xcodebuild -resolvePackageDependencies -project DevLint/DevLint.xcodeproj -scheme DevLint
 
-      - name: Build and run tests
+      - name: Run unit tests
         run: |
           xcodebuild test \
             -project DevLint/DevLint.xcodeproj \
             -scheme DevLint \
+            -configuration Debug \
             -destination 'platform=macOS' \
             -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build Release configuration
+        run: |
+          xcodebuild build \
+            -project DevLint/DevLint.xcodeproj \
+            -scheme DevLint \
+            -configuration Release \
+            -destination 'platform=macOS' \
             CODE_SIGNING_ALLOWED=NO
