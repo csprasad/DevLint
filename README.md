@@ -20,6 +20,10 @@ DevLint is a native macOS Swift editor that checks source syntax before formatti
 - **Editor themes** — dark, light, and Solarized.
 - **Useful failure states** — invalid source and formatting failures are reported instead of being presented as successful output.
 
+## Screenshot
+
+![DevLint Formatter](.github/images/formatter.png)
+
 ## Download
 
 Get the latest release from [GitHub Releases](https://github.com/csprasad/DevLint/releases/latest).
