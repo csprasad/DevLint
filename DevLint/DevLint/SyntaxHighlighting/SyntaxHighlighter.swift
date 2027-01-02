@@ -9,7 +9,7 @@ enum SyntaxHighlighter {
         attributedString.addAttributes(
             [
                 .font: NSFont.monospacedSystemFont(ofSize: 13, weight: .regular),
-                .foregroundColor: theme.primaryColor
+                .foregroundColor: theme.primaryColor,
             ],
             range: fullRange
         )
@@ -19,13 +19,17 @@ enum SyntaxHighlighter {
         let stringPatterns = [
             "\"\"\"[\\s\\S]*?\"\"\"",
             "[#]+\"(?:\\\\.|[^\"\\\\])*\"[#]+",
-            "\"(?:\\\\.|[^\"\\\\])*\""
+            "\"(?:\\\\.|[^\"\\\\])*\"",
         ]
 
         for pattern in stringPatterns {
             for match in matches(pattern, in: source, range: fullRange) {
                 let range = match.range
-                attributedString.addAttribute(.foregroundColor, value: theme.stringColor, range: range)
+                attributedString.addAttribute(
+                    .foregroundColor,
+                    value: theme.stringColor,
+                    range: range
+                )
                 protectedRanges.append(range)
             }
         }
@@ -39,13 +43,19 @@ enum SyntaxHighlighter {
         }
 
         let tokenPatterns: [(String, NSColor)] = [
-            ("\\b(import|struct|class|enum|protocol|extension|actor|let|var|func|return|if|else|guard|while|for|in|switch|case|break|continue|defer|do|try|catch|throw|async|await|throws|some|any|self|Self)\\b", theme.keywordColor),
-            ("\\b(Int|Int8|Int16|Int32|Int64|UInt|Double|Float|String|Bool|Array|Dictionary|Set|Optional|Void|Any|Never)\\b", theme.typeColor),
+            (
+                "\\b(import|struct|class|enum|protocol|extension|actor|let|var|func|return|if|else|guard|while|for|in|switch|case|break|continue|defer|do|try|catch|throw|async|await|throws|some|any|self|Self)\\b",
+                theme.keywordColor
+            ),
+            (
+                "\\b(Int|Int8|Int16|Int32|Int64|UInt|Double|Float|String|Bool|Array|Dictionary|Set|Optional|Void|Any|Never)\\b",
+                theme.typeColor
+            ),
             ("\\b(true|false|nil)\\b", theme.booleanColor),
             ("\\b\\d+(?:\\.\\d+)?\\b", theme.numberColor),
             ("[+\\-*/%=&|<>!~^]+", theme.operatorColor),
             ("@[A-Za-z_][A-Za-z0-9_]*", theme.attributeColor),
-            ("[{}\\[\\](),;:]", theme.punctuationColor)
+            ("[{}\\[\\](),;:]", theme.punctuationColor),
         ]
 
         for (pattern, color) in tokenPatterns {
@@ -59,7 +69,11 @@ enum SyntaxHighlighter {
         for match in matches(functionPattern, in: source, range: fullRange) {
             let range = match.range(at: 1)
             guard range.location != NSNotFound, !overlaps(range, protectedRanges) else { continue }
-            attributedString.addAttribute(.foregroundColor, value: theme.functionColor, range: range)
+            attributedString.addAttribute(
+                .foregroundColor,
+                value: theme.functionColor,
+                range: range
+            )
         }
 
         let declarationPattern = "\\b(struct|class|enum|protocol|actor)\\s+([A-Za-z_][A-Za-z0-9_]*)"
@@ -71,10 +85,16 @@ enum SyntaxHighlighter {
 
         let escapePattern = "\\\\(n|t|r|0|u\\{[0-9A-Fa-f]+\\})"
         for match in matches(escapePattern, in: source, range: fullRange) {
-            guard protectedRanges.contains(where: { NSIntersectionRange($0, match.range).length > 0 }) else {
+            guard protectedRanges
+                .contains(where: { NSIntersectionRange($0, match.range).length > 0 })
+            else {
                 continue
             }
-            attributedString.addAttribute(.foregroundColor, value: theme.escapeColor, range: match.range)
+            attributedString.addAttribute(
+                .foregroundColor,
+                value: theme.escapeColor,
+                range: match.range
+            )
         }
     }
 

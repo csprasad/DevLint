@@ -5,8 +5,8 @@
 //  Created by CS Prasad on 07/03/25.
 //
 
-import SwiftUI
 import AppKit
+import SwiftUI
 
 class ThemeManager: ObservableObject {
     @Published var currentTheme: ThemeModel
@@ -41,23 +41,23 @@ class ThemeManager: ObservableObject {
         ),
         ThemeModel(
             name: "Dark",
-            primaryColor: NSColor(hex: "#D9D9D9"),  // Light gray for readability
+            primaryColor: NSColor(hex: "#D9D9D9"), // Light gray for readability
             backgroundColor: NSColor(hex: "#1D1F21"), // Dark background
             font: .system(size: 14, weight: .regular, design: .monospaced),
 
-            keywordColor: NSColor(hex: "#C678DD"),     // Purple for keywords
-            typeColor: NSColor(hex: "#56B6C2"),        // Cyan for types
-            operatorColor: NSColor(hex: "#E06C75"),    // Red for operators
-            stringColor: NSColor(hex: "#98C379"),      // Green for strings
-            numberColor: NSColor(hex: "#D19A66"),      // Orange for numbers
-            commentColor: NSColor(hex: "#5C6370"),     // Dim gray-blue for comments
-            booleanColor: NSColor(hex: "#56B6C2"),     // Cyan for booleans
-            functionColor: NSColor(hex: "#61AFEF"),    // Blue for functions
-            enumColor: NSColor(hex: "#56B6C2"),        // Cyan for enums
-            structColor: NSColor(hex: "#D19A66"),      // Orange for structs
-            attributeColor: NSColor(hex: "#C678DD"),   // Purple for attributes
+            keywordColor: NSColor(hex: "#C678DD"), // Purple for keywords
+            typeColor: NSColor(hex: "#56B6C2"), // Cyan for types
+            operatorColor: NSColor(hex: "#E06C75"), // Red for operators
+            stringColor: NSColor(hex: "#98C379"), // Green for strings
+            numberColor: NSColor(hex: "#D19A66"), // Orange for numbers
+            commentColor: NSColor(hex: "#5C6370"), // Dim gray-blue for comments
+            booleanColor: NSColor(hex: "#56B6C2"), // Cyan for booleans
+            functionColor: NSColor(hex: "#61AFEF"), // Blue for functions
+            enumColor: NSColor(hex: "#56B6C2"), // Cyan for enums
+            structColor: NSColor(hex: "#D19A66"), // Orange for structs
+            attributeColor: NSColor(hex: "#C678DD"), // Purple for attributes
             preprocessorColor: NSColor(hex: "#FF7B72"), // Red for preprocessor directives
-            escapeColor: NSColor(hex: "#D19A66"),      // Orange for escape sequences
+            escapeColor: NSColor(hex: "#D19A66"), // Orange for escape sequences
             punctuationColor: NSColor(hex: "#D9D9D9")
         ),
         ThemeModel(
@@ -79,19 +79,21 @@ class ThemeManager: ObservableObject {
             preprocessorColor: NSColor(hex: "#D33682"),
             escapeColor: NSColor(hex: "#B58900"),
             punctuationColor: NSColor(hex: "#93A1A1")
-        )
+        ),
     ]
 
     init() {
-        self.currentTheme = availableThemes[0]
+        currentTheme = availableThemes[0]
         updateThemeForDarkMode()
         setTheme(name: selectedThemeName)
         applyAppearance()
     }
 
-    /// Selects the available theme whose name matches the provided string and makes it the active theme.
+    /// Selects the available theme whose name matches the provided string and makes it the active
+    /// theme.
     /// - Parameters:
-    ///   - name: The theme name to select; must exactly match an available theme's `name` (case-sensitive). If no match is found, `currentTheme` is left unchanged.
+    ///   - name: The theme name to select; must exactly match an available theme's `name`
+    /// (case-sensitive). If no match is found, `currentTheme` is left unchanged.
     func setTheme(name: String) {
         if let newTheme = availableThemes.first(where: { $0.name == name }) {
             currentTheme = newTheme
@@ -106,7 +108,8 @@ class ThemeManager: ObservableObject {
     }
 
     /// Updates the app-wide macOS appearance to match the current dark-mode preference.
-    /// - Note: Sets `NSApp.appearance` to `.darkAqua` when `isDarkMode` is `true`, otherwise to `.aqua`.
+    /// - Note: Sets `NSApp.appearance` to `.darkAqua` when `isDarkMode` is `true`, otherwise to
+    /// `.aqua`.
     func applyAppearance() {
         // Force the app to use the selected appearance (dark/light)
         NSApp.appearance = NSAppearance(named: isDarkMode ? .darkAqua : .aqua)

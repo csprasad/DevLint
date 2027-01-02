@@ -1,92 +1,108 @@
-Contributing to DevLint
-=======================
+# Contributing to DevLint
 
-Thank you for considering contributing to DevLint! 🎉 We appreciate your help in making this project better.
+Thanks for considering a contribution. DevLint is a native macOS Swift app; keep changes focused, readable, and consistent with the existing architecture.
 
-🛠 How to Contribute
---------------------
+## Before you start
 
-1.  git clone https://github.com/your-username/DevLint.git
-    
-2.  cd DevLint
-    
-3.  git checkout dev
-    
-4.  git checkout -b feature/your-feature-name
-    
-5.  git add .git commit -m "feat: describe your change briefly"
-    
-6.  git push origin feature/your-feature-name
-    
-7.  **Create a Pull Request (PR) to dev branch**
-    
-    *   Open a PR from feature/your-feature-name → dev on GitHub.
-        
-    *   Ensure your PR follows the coding and commit message guidelines.
-        
-8.  **Once approved, it will be merged into dev.**
-    
-9.  **Merging dev into main (Only When Stable)**
-    
-    *   After thorough testing, dev will be merged into main for releases.
-        
+- Check existing issues and pull requests to avoid duplicate work.
+- For a substantial change, open an issue first to discuss the approach.
+- Keep the app's current behaviour and scope intact unless the change explicitly proposes a product change.
+- Do not add dependencies without explaining why they are needed.
 
-🚀 Branching Strategy
----------------------
+## Development workflow
 
-*   **main** → Stable, production-ready code.
-    
-*   **dev** → Active development branch.
-    
-*   **feature/**\* → Use this format for feature branches.
-    
+1. Fork the repository and clone your fork.
+2. Create a branch from the latest `main`.
+3. Make one focused change.
+4. Add or update tests when behaviour changes.
+5. Run the checks below.
+6. Push your branch and open a pull request targeting `main`.
+7. Describe the change, its motivation, and how you tested it. Include screenshots only for visual changes.
 
-🔥 Code Guidelines
-------------------
+Suggested branch names:
 
-*   Follow SwiftFormat rules.
-    
-*   type: brief description (e.g., "feat: add dark mode support")
-    
-*   Write unit tests when possible.
-    
-*   Maintain clean and readable Swift code.
-    
+- `feature/short-description`
+- `fix/short-description`
+- `docs/short-description`
+- `chore/short-description`
 
-📜 Commit Message Convention
-----------------------------
+## Local checks
+
+Run these checks in order. Stop when a step fails and fix it before continuing.
+
+### 1. Swift syntax
+
+```sh
+find DevLint -name '*.swift' -print0 | xargs -0 -n 1 swiftc -frontend -parse
+```
+
+### 2. SwiftFormat
+
+Install SwiftFormat if needed, then check the repository's Swift files:
+
+```sh
+brew install swiftformat
+swiftformat --lint --config DevLint/DevLint/.swiftformat DevLint
+```
+
+The lint command checks formatting without changing files. To apply formatting locally, run the command without `--lint` and review the resulting diff.
+
+### 3. Tests
+
+```sh
+xcodebuild test \
+  -project DevLint/DevLint.xcodeproj \
+  -scheme DevLint \
+  -destination 'platform=macOS' \
+  CODE_SIGNING_ALLOWED=NO
+```
+
+### 4. Release build
+
+```sh
+xcodebuild build \
+  -project DevLint/DevLint.xcodeproj \
+  -scheme DevLint \
+  -configuration Release \
+  -destination 'platform=macOS' \
+  CODE_SIGNING_ALLOWED=NO
+```
+
+## Pull request expectations
+
+- Target `main`; there is no separate `dev` branch.
+- Keep the pull request small and limited to one purpose.
+- Explain user-visible changes and trade-offs.
+- Include tests for bug fixes and new behaviour where practical.
+- Update documentation when commands, supported behaviour, or workflows change.
+- Make sure GitHub Actions checks pass.
+- Do not merge while checks are queued, failing, or cancelled.
+
+CI runs syntax validation first, then SwiftFormat lint, tests, and a Release build. A syntax failure prevents later checks from running.
+
+## Commit messages
 
 Use [Conventional Commits](https://www.conventionalcommits.org/):
 
-*   feat: → A new feature
-    
-*   fix: → A bug fix
-    
-*   docs: → Documentation changes
-    
-*   refactor: → Code restructuring without functional changes
-    
-*   test: → Adding or modifying tests
-    
-*   chore: → Maintenance tasks (e.g., dependency updates)
-    
+- `feat:` new functionality
+- `fix:` bug fix
+- `docs:` documentation
+- `test:` tests
+- `refactor:` code restructuring
+- `chore:` maintenance or tooling
 
-📝 Reporting Issues
--------------------
+Examples:
 
-*   Before submitting an issue, **check if it's already reported**.
-    
-*   Provide clear details, screenshots, and error logs if possible.
-    
+```text
+fix: report parser errors with source locations
+docs: clarify release installation steps
+test: cover invalid Swift syntax
+```
 
-🎯 Contribution Best Practices
-------------------------------
+## Reporting issues
 
-*   Keep PRs **small and focused**.
-    
-*   Ensure **backward compatibility** where possible.
-    
-*   **Ask questions** if unsure—better communication leads to better code!
-    
+Include the macOS version, Xcode version when relevant, steps to reproduce, expected behaviour, actual behaviour, and relevant logs. Remove private information from logs before posting.
 
-Thank you for your contributions! 🚀 Let's build something amazing together. 🙌
+## Scope
+
+DevLint is a Swift syntax validation and formatting app. Contributions should improve correctness, clarity, accessibility, reliability, or maintainability without adding unrelated features.

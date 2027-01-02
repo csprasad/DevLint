@@ -26,6 +26,7 @@ final class CodeEditorViewModel: ObservableObject {
             }
         }
     }
+
     @Published private(set) var formattedCode = ""
     @Published private(set) var isFormatting = false
     @Published private(set) var formattingError: String?
@@ -67,7 +68,7 @@ final class CodeEditorViewModel: ObservableObject {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let result: Result<String, Error>
             do {
-                result = .success(try formatter.format(code: source))
+                result = try .success(formatter.format(code: source))
             } catch {
                 result = .failure(error)
             }
@@ -173,7 +174,8 @@ final class CodeEditorViewModel: ObservableObject {
 
     private var suggestedOutputFileName: String {
         guard let sourceFileName else { return "Formatted.swift" }
-        let baseName = URL(fileURLWithPath: sourceFileName).deletingPathExtension().lastPathComponent
+        let baseName = URL(fileURLWithPath: sourceFileName).deletingPathExtension()
+            .lastPathComponent
         return "\(baseName)-formatted.swift"
     }
 

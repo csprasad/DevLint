@@ -1,0 +1,103 @@
+name: DevLint Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Validate and package DevLint
+    runs-on: xcode-27
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          xcode-select -p
+          xcodebuild -version
+
+      - name: Validate release tag
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Tag must use vMAJOR.MINOR.PATCH (optionally with a prerelease suffix)." >&2
+            exit 1
+          fi
+
+      - name: Validate Swift syntax
+        run: |
+          find DevLint -name '*.swift' -print0 | xargs -0 -n 1 swiftc -frontend -parse
+
+      - name: Install SwiftFormat
+        run: |
+          if ! command -v swiftformat >/dev/null 2>&1; then
+            brew install swiftformat
+          fi
+          swiftformat --version
+
+      - name: Check Swift formatting
+        run: swiftformat --lint --config DevLint/DevLint/.swiftformat DevLint
+
+      - name: Resolve Swift packages
+        run: xcodebuild -resolvePackageDependencies -project DevLint/DevLint.xcodeproj -scheme DevLint
+
+      - name: Run unit tests
+        run: |
+          xcodebuild test \
+            -project DevLint/DevLint.xcodeproj \
+            -scheme DevLint \
+            -configuration Debug \
+            -destination 'platform=macOS' \
+            -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Create Release archive
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          xcodebuild archive \
+            -project DevLint/DevLint.xcodeproj \
+            -scheme DevLint \
+            -configuration Release \
+            -archivePath "$RUNNER_TEMP/DevLint.xcarchive" \
+            -destination 'platform=macOS' \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package DMG, ZIP, and checksums
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          APP_PATH="$RUNNER_TEMP/DevLint.xcarchive/Products/Applications/DevLint.app"
+          RELEASE_DIR="$RUNNER_TEMP/release"
+          mkdir -p "$RELEASE_DIR"
+          test -d "$APP_PATH"
+
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$RELEASE_DIR/DevLint-$VERSION.zip"
+          hdiutil create \
+            -volname "DevLint $VERSION" \
+            -srcfolder "$APP_PATH" \
+            -ov \
+            -format UDZO \
+            "$RELEASE_DIR/DevLint-$VERSION.dmg"
+
+          cd "$RELEASE_DIR"
+          shasum -a 256 "DevLint-$VERSION.dmg" "DevLint-$VERSION.zip" > SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" \
+            "$RUNNER_TEMP/release/DevLint-$VERSION.dmg" \
+            "$RUNNER_TEMP/release/DevLint-$VERSION.zip" \
+            "$RUNNER_TEMP/release/SHA256SUMS.txt" \
+            --title "DevLint $VERSION" \
+            --generate-notes
