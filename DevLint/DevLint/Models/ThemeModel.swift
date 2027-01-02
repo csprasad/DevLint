@@ -1,5 +1,5 @@
 //
-//  Theme.swift
+//  ThemeModel.swift
 //  DevLint
 //
 //  Created by CS Prasad on 07/03/25.

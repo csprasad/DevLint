@@ -17,7 +17,8 @@ struct CodeEditorContainer: View {
 
             HStack(spacing: 0) {
                 editorPane(
-                    title: viewModel.sourceFileName.map { "SOURCE · \($0.uppercased())" } ?? "SOURCE",
+                    title: viewModel.sourceFileName
+                        .map { "SOURCE · \($0.uppercased())" } ?? "SOURCE",
                     lineCount: viewModel.sourceLineCount
                 ) {
                     CodeInputView(

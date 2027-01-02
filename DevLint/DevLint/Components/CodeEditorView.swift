@@ -172,11 +172,12 @@ private final class LineNumberRulerView: NSRulerView {
         ruleThickness = 44
     }
 
-    required init(coder: NSCoder) {
+    @available(*, unavailable)
+    required init(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
-    override func drawHashMarksAndLabels(in rect: NSRect) {
+    override func drawHashMarksAndLabels(in _: NSRect) {
         guard let textView = clientView as? NSTextView,
               let layoutManager = textView.layoutManager,
               let textContainer = textView.textContainer else { return }
@@ -192,11 +193,11 @@ private final class LineNumberRulerView: NSRulerView {
             in: textContainer
         )
         let source = textView.string as NSString
-        let gutterWidth = self.ruleThickness
+        let gutterWidth = ruleThickness
         let font = NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
-            .foregroundColor: NSColor.secondaryLabelColor
+            .foregroundColor: NSColor.secondaryLabelColor,
         ]
         var drawnLines = Set<Int>()
 

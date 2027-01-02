@@ -1,5 +1,5 @@
-import XCTest
 @testable import DevLint
+import XCTest
 
 final class DevLintTests: XCTestCase {
     func testFormatterNormalizesSwiftDeclarationsAndSpacing() throws {
@@ -45,7 +45,8 @@ final class DevLintTests: XCTestCase {
             try SwiftSyntaxValidator().validate("struct Gre eting {}")
         ) { error in
             guard let formatterError = error as? FormatterError,
-                  case let .invalidSwiftSyntax(diagnostics) = formatterError else {
+                  case let .invalidSwiftSyntax(diagnostics) = formatterError
+            else {
                 return XCTFail("Expected invalidSwiftSyntax, got: \(error)")
             }
             XCTAssertFalse(diagnostics.isEmpty)
@@ -58,8 +59,11 @@ final class DevLintTests: XCTestCase {
             try SwiftFormatAdapter().format(code: "struct Gre eting {}")
         ) { error in
             guard let formatterError = error as? FormatterError,
-                  case .invalidSwiftSyntax = formatterError else {
-                return XCTFail("Expected syntax validation to fail before formatting, got: \(error)")
+                  case .invalidSwiftSyntax = formatterError
+            else {
+                return XCTFail(
+                    "Expected syntax validation to fail before formatting, got: \(error)"
+                )
             }
         }
     }
@@ -72,7 +76,7 @@ final class DevLintTests: XCTestCase {
 }
 
 private struct FailingFormatter: CodeFormatter {
-    func format(code: String) throws -> String {
+    func format(code _: String) throws -> String {
         throw FormatterError.formattingFailed("Expected test failure")
     }
 }
