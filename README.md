@@ -1,14 +1,14 @@
 # DevLint
 
-[![Build](https://github.com/csprasad/DevLint/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/csprasad/DevLint/actions/workflows/macos.yml)
+[![Tests](https://github.com/csprasad/DevLint/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/csprasad/DevLint/actions/workflows/macos.yml)
 [![Latest Release](https://img.shields.io/github/v/release/csprasad/DevLint?display_name=tag&sort=semver)](https://github.com/csprasad/DevLint/releases/latest)
 [![License](https://img.shields.io/github/license/csprasad/DevLint)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-macOS-111111)
 ![Swift](https://img.shields.io/badge/Swift-5-orange)
 
-**A native macOS Swift editor for syntax validation and consistent code formatting.**
+## About
 
-DevLint checks Swift source before formatting it with [SwiftFormat](https://github.com/nicklockwood/SwiftFormat). Its side-by-side workspace makes it easy to inspect the original source and formatted result.
+DevLint is a native macOS Swift editor that checks source syntax before formatting valid code with [SwiftFormat](https://github.com/nicklockwood/SwiftFormat). It provides a clear side-by-side workspace for reviewing source and formatted output.
 
 ## Features
 
